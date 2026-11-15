@@ -58,7 +58,7 @@ export default function CoinCard({ data }: { data: CoinResult }) {
   const { creator, flow } = data;
   const flowUp = flow.netSol >= 0;
   return (
-    <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm">
+    <div className="receipt mt-6 rounded-xl p-4 text-sm">
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-black">🔎 Coin lookup</h2>
         <a className="font-mono text-xs text-zinc-500 hover:underline" href={acct(data.mint)} target="_blank" rel="noreferrer">

@@ -45,7 +45,7 @@ export default function ReceiptCard({ data, onPickCoin }: { data: ReceiptRespons
 
   if (data.status === "no_verified_wallets") {
     return (
-      <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm">
+      <div className="receipt mt-6 rounded-xl p-4 text-sm">
         <p className="font-semibold">@{post.handle} has no confirmed wallets on file yet.</p>
         <p className="mt-1 text-zinc-400">Post time (read from the link): {postTime}</p>
         <p className="mt-2 text-zinc-400">
@@ -63,7 +63,7 @@ export default function ReceiptCard({ data, onPickCoin }: { data: ReceiptRespons
   if (data.status === "pick_token") {
     const coins = data.coins ?? [];
     return (
-      <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm">
+      <div className="receipt mt-6 rounded-xl p-4 text-sm">
         <p className="font-semibold">Coins @{post.handle}&apos;s confirmed wallets traded around this post</p>
         <p className="mt-1 text-xs text-zinc-500">From 6h before the post ({postTime}) to {data.hours}h after. Pick one for the full receipt.</p>
         {coins.length === 0 ? (
@@ -97,7 +97,7 @@ export default function ReceiptCard({ data, onPickCoin }: { data: ReceiptRespons
   const tweet = `On-chain receipt for @${post.handle}'s post 🧾`;
 
   return (
-    <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+    <div className="receipt mt-6 rounded-xl p-4">
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-black">🧾 @{post.handle}</h2>
         <span className="text-xs text-zinc-500">Post: {postTime}</span>

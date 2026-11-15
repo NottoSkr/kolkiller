@@ -52,7 +52,7 @@ export default function AccountPanel() {
               {busy === "Checking wallet…" ? busy : `Start ${pricing?.trialDays ?? 3}-day free trial`}
             </button>
           )}
-          <button disabled={!!busy} onClick={pay} className="w-full rounded-lg bg-red-600 py-2 font-bold disabled:opacity-40">
+          <button disabled={!!busy} onClick={pay} className="w-full btn-sticker py-2">
             {busy && busy !== "Checking wallet…" ? busy : account.status === "paid" ? `Add 30 days: ${price} USDC` : `Go Pro: ${price} USDC / 30 days`}
           </button>
           {pricing && account.status === "none" && !account.trialUsed && (

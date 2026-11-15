@@ -1,1 +1,176 @@
+@import url("https://fonts.googleapis.com/css2?family=Bungee&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap");
 @import "tailwindcss";
+
+/*
+  KOL Killer theme: "degen receipts".
+  Grape-night background, sticker-yellow actions, results printed as thermal-paper receipts.
+  The zinc scale is remapped to grape tones so every existing zinc-* class follows the theme.
+*/
+@theme {
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bungee", "Bricolage Grotesque", sans-serif;
+
+  --color-zinc-50: #f7f1ff;
+  --color-zinc-100: #efe6fd;
+  --color-zinc-200: #ddcdf6;
+  --color-zinc-300: #c9b5ea;
+  --color-zinc-400: #ab94d1;
+  --color-zinc-500: #8a72b3;
+  --color-zinc-600: #6a5294;
+  --color-zinc-700: #4e3477;
+  --color-zinc-800: #3a2260;
+  --color-zinc-900: #2a1549;
+  --color-zinc-950: #1c0c33;
+
+  --color-sticker: #ffe14d;
+  --color-ink: #1c0c33;
+  --color-paper: #fffcef;
+
+  --color-red-300: #ff9aae;
+  --color-red-400: #ff6f8a;
+  --color-red-500: #ff4d6d;
+  --color-red-950: #4a0f2a;
+  --color-green-300: #8ff5c9;
+  --color-green-400: #31e89f;
+  --color-emerald-300: #8ff5c9;
+  --color-emerald-400: #31e89f;
+  --color-emerald-900: #0f4a3a;
+  --color-green-900: #0f4a3a;
+}
+
+html {
+  background: var(--color-zinc-950);
+}
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 15% -10%, #4b1f7a 0, transparent 45%),
+    radial-gradient(circle at 110% 20%, #3d1366 0, transparent 40%),
+    var(--color-zinc-950);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Wordmark: the one loud thing. A tilted sticker. */
+.wordmark {
+  font-family: var(--font-display);
+  display: inline-block;
+  background: var(--color-sticker);
+  color: var(--color-ink);
+  padding: 0.15em 0.45em 0.05em;
+  border: 3px solid var(--color-ink);
+  box-shadow: 5px 5px 0 #000;
+  transform: rotate(-2.5deg);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.wordmark-sm {
+  font-family: var(--font-display);
+  background: var(--color-sticker);
+  color: var(--color-ink);
+  padding: 0.15em 0.4em 0.05em;
+  border: 2px solid var(--color-ink);
+  box-shadow: 3px 3px 0 #000;
+  display: inline-block;
+  transform: rotate(-2deg);
+  font-size: 0.8rem;
+}
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+/* Sticker button: chunky, hard shadow, presses down. */
+.btn-sticker {
+  font-family: var(--font-display);
+  background: var(--color-sticker);
+  color: var(--color-ink);
+  border: 3px solid var(--color-ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #000;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.btn-sticker:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #000;
+}
+.btn-sticker:disabled {
+  opacity: 0.45;
+  box-shadow: 2px 2px 0 #000;
+}
+
+/* Inputs: thick borders, yellow focus. */
+input[type="text"], input:not([type]), input[inputmode], textarea {
+  border-width: 2px !important;
+}
+input:focus-visible, textarea:focus-visible {
+  border-color: var(--color-sticker) !important;
+  outline: none;
+}
+:focus-visible {
+  outline: 3px solid var(--color-sticker);
+  outline-offset: 2px;
+}
+
+/* Receipt: thermal paper with a torn bottom edge. Inside it, the zinc scale flips to ink-on-paper. */
+.receipt {
+  --color-zinc-50: #1c0c33;
+  --color-zinc-100: #1c0c33;
+  --color-zinc-200: #2a1549;
+  --color-zinc-300: #3a2260;
+  --color-zinc-400: #5d4a7d;
+  --color-zinc-500: #7a6898;
+  --color-zinc-600: #9a8ab4;
+  --color-zinc-700: #d9cfe8;
+  --color-zinc-800: #e8e0d0;
+  --color-zinc-900: #f4efdf;
+  --color-zinc-950: #ece5d2;
+  --color-red-300: #c8102e;
+  --color-red-400: #c8102e;
+  --color-red-950: #ffe0e5;
+  --color-green-300: #0b7a4b;
+  --color-green-400: #0b7a4b;
+  --color-emerald-300: #0b7a4b;
+  --color-emerald-400: #0b7a4b;
+  --color-emerald-900: #d6f5e6;
+  --color-green-900: #d6f5e6;
+  --color-amber-300: #8a5a00;
+  --color-amber-950: #fff1c2;
+  --color-sky-300: #0b5ea8;
+  --color-sky-900: #d9ecff;
+  background: var(--color-paper) !important;
+  color: var(--color-ink);
+  border: 0 !important;
+  border-radius: 6px 6px 0 0 !important;
+  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.55);
+  padding-bottom: 1.75rem !important;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  animation: print 520ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-10px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+/* Small "sticker" tags (e.g. 5%+ of supply, Created it). */
+.tag-sticker {
+  border: 2px solid var(--color-ink);
+  box-shadow: 2px 2px 0 #000;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .receipt {
+    animation: none;
+  }
+  .btn-sticker {
+    transition: none;
+  }
+}

@@ -112,12 +112,12 @@ export default function App() {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-8">
-      <h1 className="text-3xl font-black tracking-tight">
-        KOL <span className="text-red-500">Killer</span>
-      </h1>
-      <p className="mt-1 text-sm text-zinc-400">
-        See what a KOL&apos;s confirmed wallets did before and after their post. On-chain facts only.
-      </p>
+      <header className="pt-2">
+        <h1 className="wordmark text-[2.6rem] sm:text-5xl">KOL KILLER</h1>
+        <p className="mt-5 max-w-sm text-base leading-snug text-zinc-200">
+          They posted the coin. Here&apos;s what their wallets did before and after. Pulled straight from the chain.
+        </p>
+      </header>
 
       {paywall && <AccountPanel />}
 
@@ -129,7 +129,7 @@ export default function App() {
               setMode(m);
               setError("");
             }}
-            className={`flex-1 rounded-lg py-2 text-sm font-semibold ${mode === m ? "bg-zinc-100 text-zinc-900" : "bg-zinc-900 text-zinc-400"}`}
+            className={`flex-1 rounded-xl border-2 py-2.5 text-sm font-bold transition-colors ${mode === m ? "border-ink bg-sticker text-ink shadow-[3px_3px_0_#000]" : "border-zinc-700 bg-zinc-900/70 text-zinc-300"}`}
           >
             {m === "receipt" ? "🧾 KOL receipt" : "🔎 Coin lookup"}
           </button>
@@ -145,21 +145,21 @@ export default function App() {
         }}
       >
         <input
-          className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 text-sm outline-none focus:border-red-500"
+          className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-3 text-sm outline-none focus:border-sticker"
           placeholder="X post link (https://x.com/handle/status/...), not just a handle"
           value={post}
           onChange={(e) => setPost(e.target.value)}
           inputMode="url"
         />
         <input
-          className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 font-mono text-sm outline-none focus:border-red-500"
+          className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-3 font-mono text-sm outline-none focus:border-sticker"
           placeholder="Token CA (optional: leave blank to see every coin they traded around the post)"
           value={ca}
           onChange={(e) => setCa(e.target.value)}
           autoCapitalize="off"
           autoCorrect="off"
         />
-        <button disabled={loading || (!post && !ca)} className="w-full rounded-lg bg-red-600 py-3 font-bold disabled:opacity-40">
+        <button disabled={loading || (!post && !ca)} className="w-full btn-sticker py-3 text-lg">
           {loading ? "Pulling receipts…" : "Get receipt"}
         </button>
       </form>
@@ -172,14 +172,14 @@ export default function App() {
           }}
         >
           <input
-            className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 font-mono text-sm outline-none focus:border-red-500"
+            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-3 font-mono text-sm outline-none focus:border-sticker"
             placeholder="Token contract address (CA)"
             value={coinCa}
             onChange={(e) => setCoinCa(e.target.value)}
             autoCapitalize="off"
             autoCorrect="off"
           />
-          <button disabled={loading || !coinCa} className="w-full rounded-lg bg-red-600 py-3 font-bold disabled:opacity-40">
+          <button disabled={loading || !coinCa} className="w-full btn-sticker py-3 text-lg">
             {loading ? "Checking creator, early buyers, KOLs… (up to ~30s)" : "Look up coin"}
           </button>
         </form>
@@ -198,7 +198,8 @@ export default function App() {
       {mode === "coin" && coin && <CoinCard data={coin} />}
 
       <section className="mt-10">
-        <h2 className="text-sm font-bold text-zinc-300">Look up a KOL&apos;s wallets</h2>
+        <h2 className="font-display text-lg text-zinc-100">Look up a KOL</h2>
+        <p className="text-sm text-zinc-400">Handle, nickname or wallet address.</p>
         <form
           className="mt-2 flex gap-2"
           onSubmit={(e) => {
@@ -214,7 +215,7 @@ export default function App() {
           }}
         >
           <input
-            className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm outline-none focus:border-red-500"
+            className="flex-1 rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-2 text-sm outline-none focus:border-sticker"
             placeholder="@handle or wallet address"
             value={kolInput}
             onChange={(e) => setKolInput(e.target.value)}

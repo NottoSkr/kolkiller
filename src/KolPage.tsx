@@ -86,7 +86,7 @@ function CoinDetail({ wallet, h }: { wallet: string; h: Holding }) {
   if (!data) return <p className="mt-2 text-xs text-zinc-500">Loading full history…</p>;
   const s = data.summary;
   return (
-    <div className="mt-3 space-y-3">
+    <div className="receipt mt-3 space-y-3 p-3">
       <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
         <Stat label="Bought" value={s.bought ? big(s.bought) : "–"} sub={s.boughtSol ? `${fmt(s.boughtSol, 3)} SOL${s.boughtUsd ? ` + $${fmt(s.boughtUsd)}` : ""}` : undefined} />
         <Stat label="Sold" value={s.sold ? big(s.sold) : "–"} sub={s.soldSol ? `${fmt(s.soldSol, 3)} SOL${s.soldUsd ? ` + $${fmt(s.soldUsd)}` : ""}` : undefined} />
@@ -165,7 +165,7 @@ function WalletSection({ w }: { w: WalletData }) {
   const trades = w.activity.filter((a) => a.buys + a.sells > 0);
 
   return (
-    <section className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm">
+    <section className="mt-6 rounded-2xl border-2 border-zinc-700 bg-zinc-900/80 p-4 text-sm shadow-[4px_4px_0_#000]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <a className="font-mono hover:underline" href={solscan("account", w.address)} target="_blank" rel="noreferrer">
           {short(w.address)}
@@ -206,7 +206,7 @@ function WalletSection({ w }: { w: WalletData }) {
                   <b>{coinName(h)}</b> <span className="text-zinc-500">{h.name && h.symbol ? h.name : ""}</span>
                   <span className="mt-0.5 flex flex-wrap gap-1">
                     {tag && <span className={`rounded px-1.5 text-[11px] ${tag.cls}`}>{tag.text}</span>}
-                    {(h.pctOfSupply ?? 0) >= 5 && <span className="rounded bg-red-950 px-1.5 text-[11px] text-red-300">{pct(h.pctOfSupply)} of supply</span>}
+                    {(h.pctOfSupply ?? 0) >= 5 && <span className="tag-sticker rounded bg-sticker px-1.5 text-[11px] text-ink">{pct(h.pctOfSupply)} of supply</span>}
                     {h.history && h.history.realizedSol !== 0 && (
                       <span className={`rounded px-1.5 text-[11px] ${h.history.realizedSol > 0 ? "bg-green-950 text-green-300" : "bg-zinc-800 text-zinc-400"}`}>
                         realized {h.history.realizedSol > 0 ? "+" : ""}
@@ -285,11 +285,11 @@ export default function KolPage({ handle }: { handle: string }) {
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">
       <a href="/" className="text-sm text-zinc-500 hover:underline">
-        ← KOL <span className="text-red-500">Killer</span>
+        ← <span className="wordmark-sm">KOL KILLER</span>
       </a>
       <div className="mt-2 flex items-center gap-3">
         {!data?.unknown && <Avatar handle={h} name={data?.name} size={56} />}
-        <h1 className="text-2xl font-black">{data?.name ?? `@${handle}`}</h1>
+        <h1 className="font-display text-2xl leading-tight">{data?.name ?? `@${handle}`}</h1>
       </div>
       {data?.unknown ? (
         <p className="text-sm text-zinc-400">This wallet isn&apos;t linked to any KOL we track. On-chain facts below.</p>
