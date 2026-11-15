@@ -1,0 +1,393 @@
+{
+  "cupseyy": {
+    "handle": "cupseyy",
+    "wallets": [
+      {
+        "address": "suqh5sHtr8HyJ7q8scBimULPkPpA557prMG47xCHQfK",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://www.kol.quest/wallet/suqh5sHtr8HyJ7q8scBimULPkPpA557prMG47xCHQfK",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Kolscan/KolQuest public label (also on Solana Tracker's Kolscan board as Cupsey @Cupseyy)."
+      },
+      {
+        "address": "2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Cupsey (@Cupseyy on X)."
+      }
+    ]
+  },
+  "cented7": {
+    "handle": "cented7",
+    "wallets": [
+      {
+        "address": "CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Cented (@Cented7 on X). Also on today's Solana Tracker Kolscan board."
+      }
+    ]
+  },
+  "euris_jt": {
+    "handle": "euris_jt",
+    "wallets": [
+      {
+        "address": "DfMxre4cKmvogbLrPigxmibVTTQDuzjdXojWzjCXXhzj",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/DfMxre4cKmvogbLrPigxmibVTTQDuzjdXojWzjCXXhzj",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Euris (@Euris_JT on X). X account was suspended as of 2026-11-15."
+      }
+    ]
+  },
+  "flippingprofits": {
+    "handle": "flippingprofits",
+    "wallets": [
+      {
+        "address": "G5nxEXuFMfV74DSnsrSatqCW32F34XUnBeq3PfDS7w5E",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/G5nxEXuFMfV74DSnsrSatqCW32F34XUnBeq3PfDS7w5E",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Profit (@FlippingProfits on X). On today's Solana Tracker Kolscan board as Profit - eca.th."
+      }
+    ]
+  },
+  "ga__ke": {
+    "handle": "ga__ke",
+    "wallets": [
+      {
+        "address": "DNfuF1L62WWyW3pNakVkyGGFzVVhj4Yr52jSmdTyeBHm",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/DNfuF1L62WWyW3pNakVkyGGFzVVhj4Yr52jSmdTyeBHm",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Gake (@Ga__ke on X)."
+      }
+    ]
+  },
+  "0xsunnft": {
+    "handle": "0xsunnft",
+    "wallets": [
+      {
+        "address": "HUpPyLU8KWisCAr3mzWy2FKT6uuxQ2qGgJQxyTpDoes5",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://www.solanatracker.io/wallet/HUpPyLU8KWisCAr3mzWy2FKT6uuxQ2qGgJQxyTpDoes5",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Solana Tracker wallet page identity: name 0xSun, twitter 0xSunNFT (Kolscan board)."
+      }
+    ]
+  },
+  "waddles_eth": {
+    "handle": "waddles_eth",
+    "wallets": [
+      {
+        "address": "73LnJ7G9ffBDjEBGgJDdgvLUhD5APLonKrNiHsKDCw5B",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://www.solanatracker.io/wallet/73LnJ7G9ffBDjEBGgJDdgvLUhD5APLonKrNiHsKDCw5B",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Solana Tracker wallet page identity: name Waddles, twitter waddles_eth (Kolscan board)."
+      }
+    ]
+  },
+  "ratwizardx": {
+    "handle": "ratwizardx",
+    "wallets": [
+      {
+        "address": "JDd3hy3gQn2V982mi1zqhNqUw1GfV2UL6g76STojCJPN",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/JDd3hy3gQn2V982mi1zqhNqUw1GfV2UL6g76STojCJPN",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as West (@ratwizardx on X)."
+      }
+    ]
+  },
+  "traderpow": {
+    "handle": "traderpow",
+    "wallets": [
+      {
+        "address": "8zFZHuSRuDpuAR7J6FzwyF3vKNx4CVW3DFHJerQhc7Zd",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/8zFZHuSRuDpuAR7J6FzwyF3vKNx4CVW3DFHJerQhc7Zd",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Pow (@traderpow on X)."
+      }
+    ]
+  },
+  "blknoiz06": {
+    "handle": "blknoiz06",
+    "wallets": [
+      {
+        "address": "AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://www.kol.quest/wallet/AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm",
+        "addedAt": "2026-11-15",
+        "note": "Solana. KolQuest public label (title: Ansem Wallet, X @blknoiz06). Also on Solana Tracker's Kolscan board."
+      }
+    ]
+  },
+  "themisterfrog": {
+    "handle": "themisterfrog",
+    "wallets": [
+      {
+        "address": "4DdrfiDHpmx55i4SPssxVzS9ZaKLb8qr45NKY9Er9nNh",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/4DdrfiDHpmx55i4SPssxVzS9ZaKLb8qr45NKY9Er9nNh",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Mr. Frog (@TheMisterFrog on X). X account was suspended as of 2026-11-15."
+      }
+    ]
+  },
+  "insentos": {
+    "handle": "insentos",
+    "wallets": [
+      {
+        "address": "7SDs3PjT2mswKQ7Zo4FTucn9gJdtuW4jaacPA65BseHS",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/7SDs3PjT2mswKQ7Zo4FTucn9gJdtuW4jaacPA65BseHS",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Insentos (@insentos on X)."
+      }
+    ]
+  },
+  "frankdegods": {
+    "handle": "frankdegods",
+    "wallets": [
+      {
+        "address": "CRVidEDtEUTYZisCxBZkpELzhQc9eauMLR3FWg74tReL",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://www.solanatracker.io/wallet/CRVidEDtEUTYZisCxBZkpELzhQc9eauMLR3FWg74tReL",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Solana Tracker wallet page identity: name Frank, twitter frankdegods (Kolscan board)."
+      }
+    ]
+  },
+  "0xsevere": {
+    "handle": "0xsevere",
+    "wallets": [
+      {
+        "address": "9FNz4MjPUmnJqTf6yEDbL1D4SsHVh7uA8zRHhR5K138r",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://www.kol.quest/wallet/9FNz4MjPUmnJqTf6yEDbL1D4SsHVh7uA8zRHhR5K138r",
+        "addedAt": "2026-11-15",
+        "note": "Solana. KolQuest public label (title: Danny Wallet, X @0xSevere). Also on Solana Tracker's Kolscan board."
+      }
+    ]
+  },
+  "jijo_exe": {
+    "handle": "jijo_exe",
+    "wallets": [
+      {
+        "address": "4BdKaxN8G6ka4GYtQQWk4G4dZRUTX2vQH9GcXdBREFUk",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/4BdKaxN8G6ka4GYtQQWk4G4dZRUTX2vQH9GcXdBREFUk",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Jijo (@jijo_exe on X)."
+      }
+    ]
+  },
+  "publixplayz": {
+    "handle": "publixplayz",
+    "wallets": [
+      {
+        "address": "86AEJExyjeNNgcp7GrAvCXTDicf5aGWgoERbXFiG1EdD",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/86AEJExyjeNNgcp7GrAvCXTDicf5aGWgoERbXFiG1EdD",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Publix (@Publixplayz on X)."
+      }
+    ]
+  },
+  "vibed333": {
+    "handle": "vibed333",
+    "wallets": [
+      {
+        "address": "BCagckXeMChUKrHEd6fKFA1uiWDtcmCXMsqaheLiUPJd",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/BCagckXeMChUKrHEd6fKFA1uiWDtcmCXMsqaheLiUPJd",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as dv (@vibed333 on X)."
+      }
+    ]
+  },
+  "kevsznx": {
+    "handle": "kevsznx",
+    "wallets": [
+      {
+        "address": "BTf4A2exGK9BCVDNzy65b9dUzXgMqB4weVkvTMFQsadd",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/BTf4A2exGK9BCVDNzy65b9dUzXgMqB4weVkvTMFQsadd",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Kev (@Kevsznx on X)."
+      }
+    ]
+  },
+  "theonomix": {
+    "handle": "theonomix",
+    "wallets": [
+      {
+        "address": "Bi4rd5FH5bYEN8scZ7wevxNZyNmKHdaBcvewdPFxYdLt",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/Bi4rd5FH5bYEN8scZ7wevxNZyNmKHdaBcvewdPFxYdLt",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as theo (@theonomix on X)."
+      }
+    ]
+  },
+  "casino616": {
+    "handle": "casino616",
+    "wallets": [
+      {
+        "address": "8rvAsDKeAcEjEkiZMug9k8v1y8mW6gQQiMobd89Uy7qR",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/8rvAsDKeAcEjEkiZMug9k8v1y8mW6gQQiMobd89Uy7qR",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Casino (@casino616 on X). X account was suspended as of 2026-11-15."
+      }
+    ]
+  },
+  "orangie": {
+    "handle": "orangie",
+    "wallets": [
+      {
+        "address": "DuQabFqdC9eeBULVa7TTdZYxe8vK8ct5DZr4Xcf7docy",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/DuQabFqdC9eeBULVa7TTdZYxe8vK8ct5DZr4Xcf7docy",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as orangie (@orangie on X)."
+      }
+    ]
+  },
+  "idrawline": {
+    "handle": "idrawline",
+    "wallets": [
+      {
+        "address": "4Be9CvxqHW6BYiRAxW9Q3xu1ycTMWaL5z8NX4HR3ha7t",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/4Be9CvxqHW6BYiRAxW9Q3xu1ycTMWaL5z8NX4HR3ha7t",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Mitch (@idrawline on X). X account was suspended as of 2026-11-15."
+      }
+    ]
+  },
+  "henn100x": {
+    "handle": "henn100x",
+    "wallets": [
+      {
+        "address": "FRbUNvGxYNC1eFngpn7AD3f14aKKTJVC6zSMtvj2dyCS",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/FRbUNvGxYNC1eFngpn7AD3f14aKKTJVC6zSMtvj2dyCS",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Henn (@henn100x on X)."
+      }
+    ]
+  },
+  "daumenxyz": {
+    "handle": "daumenxyz",
+    "wallets": [
+      {
+        "address": "8MaVa9kdt3NW4Q5HyNAm1X5LbR8PQRVDc1W8NMVK88D5",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/8MaVa9kdt3NW4Q5HyNAm1X5LbR8PQRVDc1W8NMVK88D5",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Daumen (@daumenxyz on X)."
+      }
+    ]
+  },
+  "cococookerr": {
+    "handle": "cococookerr",
+    "wallets": [
+      {
+        "address": "FqojC24nUn3x6oMQC2ypBHmtH7rFAnKS6DvwsJoCMaiv",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/FqojC24nUn3x6oMQC2ypBHmtH7rFAnKS6DvwsJoCMaiv",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as CoCo (@CoCoCookerr on X)."
+      }
+    ]
+  },
+  "cookerflips": {
+    "handle": "cookerflips",
+    "wallets": [
+      {
+        "address": "8deJ9xeUvXSJwicYptA9mHsU2rN2pDx37KWzkDkEXhU6",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/8deJ9xeUvXSJwicYptA9mHsU2rN2pDx37KWzkDkEXhU6",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Cooker (@CookerFlips on X)."
+      }
+    ]
+  },
+  "dior100x": {
+    "handle": "dior100x",
+    "wallets": [
+      {
+        "address": "87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Dior (@Dior100x on X)."
+      }
+    ]
+  },
+  "leensx100": {
+    "handle": "leensx100",
+    "wallets": [
+      {
+        "address": "LeenseyyUU3ccdBPCFCrrZ8oKU2B3T2uToGGZ7eVABY",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/LeenseyyUU3ccdBPCFCrrZ8oKU2B3T2uToGGZ7eVABY",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Leens (@leensx100 on X)."
+      }
+    ]
+  },
+  "yennii56": {
+    "handle": "yennii56",
+    "wallets": [
+      {
+        "address": "5B52w1ZW9tuwUduueP5J7HXz5AcGfruGoX6YoAudvyxG",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/5B52w1ZW9tuwUduueP5J7HXz5AcGfruGoX6YoAudvyxG",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Yenni (@Yennii56 on X)."
+      }
+    ]
+  },
+  "ieatjeets": {
+    "handle": "ieatjeets",
+    "wallets": [
+      {
+        "address": "D1H83ueSw5Nxy5okxH7VBfV4jRnqAK5Mm1tm3JAj3m5t",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/D1H83ueSw5Nxy5okxH7VBfV4jRnqAK5Mm1tm3JAj3m5t",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Jeets (@ieatjeets on X)."
+      }
+    ]
+  },
+  "zilxbt": {
+    "handle": "zilxbt",
+    "wallets": [
+      {
+        "address": "FSAmbD6jm6SZZQadSJeC1paX3oTtAiY9hTx1UYzVoXqj",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/FSAmbD6jm6SZZQadSJeC1paX3oTtAiY9hTx1UYzVoXqj",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Zil (@zilxbt on X)."
+      }
+    ]
+  },
+  "zefwashere": {
+    "handle": "zefwashere",
+    "wallets": [
+      {
+        "address": "EjtQrPTbcMevStBkpnjsH23NfUCMhGHusTYsHuGVQZp2",
+        "confidence": "public-attribution",
+        "sourceUrl": "https://subglow.io/trader/EjtQrPTbcMevStBkpnjsH23NfUCMhGHusTYsHuGVQZp2",
+        "addedAt": "2026-11-15",
+        "note": "Solana. Subglow cites Kolscan: lists this wallet as Zef (@zefwashere on X). Live X username casing is ZefWasHere."
+      }
+    ]
+  }
+}

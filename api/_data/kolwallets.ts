@@ -119,6 +119,32 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "0xsevere": {
+  "handle": "0xsevere",
+  "name": "0xsevere",
+  "wallets": [
+   {
+    "address": "9FNz4MjPUmnJqTf6yEDbL1D4SsHVh7uA8zRHhR5K138r",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://www.kol.quest/wallet/9FNz4MjPUmnJqTf6yEDbL1D4SsHVh7uA8zRHhR5K138r",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by kol.quest (third-party tracker)."
+   }
+  ]
+ },
+ "0xsunnft": {
+  "handle": "0xsunnft",
+  "name": "0xsunnft",
+  "wallets": [
+   {
+    "address": "HUpPyLU8KWisCAr3mzWy2FKT6uuxQ2qGgJQxyTpDoes5",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://www.solanatracker.io/wallet/HUpPyLU8KWisCAr3mzWy2FKT6uuxQ2qGgJQxyTpDoes5",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by solanatracker.io (third-party tracker)."
+   }
+  ]
+ },
  "0xsushi": {
   "handle": "0xsushi",
   "name": "Polly",
@@ -532,6 +558,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://kolscan.io/account/HwRnKq7RPtKHvX9wyHsc1zvfHtGjPQa5tyZtGtbvfXE",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
+   }
+  ]
+ },
+ "blknoiz06": {
+  "handle": "blknoiz06",
+  "name": "blknoiz06",
+  "wallets": [
+   {
+    "address": "AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://www.kol.quest/wallet/AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by kol.quest (third-party tracker)."
    }
   ]
  },
@@ -1065,6 +1104,13 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://kolscan.io/account/2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
+   },
+   {
+    "address": "suqh5sHtr8HyJ7q8scBimULPkPpA557prMG47xCHQfK",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://www.kol.quest/wallet/suqh5sHtr8HyJ7q8scBimULPkPpA557prMG47xCHQfK",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by kol.quest (third-party tracker)."
    }
   ]
  },
@@ -1605,6 +1651,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://kolscan.io/account/9FEHWFjgbYnFCRRHkesJNq6znHjc5Aaq7TiKi1rCVSnH",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
+   }
+  ]
+ },
+ "frankdegods": {
+  "handle": "frankdegods",
+  "name": "frankdegods",
+  "wallets": [
+   {
+    "address": "CRVidEDtEUTYZisCxBZkpELzhQc9eauMLR3FWg74tReL",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://www.solanatracker.io/wallet/CRVidEDtEUTYZisCxBZkpELzhQc9eauMLR3FWg74tReL",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by solanatracker.io (third-party tracker)."
    }
   ]
  },
@@ -2405,6 +2464,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://kolscan.io/account/Gv8YFCU9WESGpN6fcGKG9nirqcyF9wVZAqnQ1DjrsfcE",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
+   }
+  ]
+ },
+ "leensx100": {
+  "handle": "leensx100",
+  "name": "leensx100",
+  "wallets": [
+   {
+    "address": "LeenseyyUU3ccdBPCFCrrZ8oKU2B3T2uToGGZ7eVABY",
+    "confidence": "linked-account",
+    "sourceUrl": "https://pump.fun/profile/LeenseyyUU3ccdBPCFCrrZ8oKU2B3T2uToGGZ7eVABY",
+    "addedAt": "2026-11-15",
+    "note": "@leensx100 is linked on this wallet's pump.fun profile. Also labeled by subglow.io."
    }
   ]
  },
@@ -4475,6 +4547,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "waddles_eth": {
+  "handle": "waddles_eth",
+  "name": "waddles_eth",
+  "wallets": [
+   {
+    "address": "73LnJ7G9ffBDjEBGgJDdgvLUhD5APLonKrNiHsKDCw5B",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://www.solanatracker.io/wallet/73LnJ7G9ffBDjEBGgJDdgvLUhD5APLonKrNiHsKDCw5B",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by solanatracker.io (third-party tracker)."
+   }
+  ]
+ },
  "waiter1x": {
   "handle": "waiter1x",
   "name": "WaiterG",
@@ -4784,6 +4869,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://pump.fun/profile/EjtQrPTbcMevStBkpnjsH23NfUCMhGHusTYsHuGVQZp2",
     "addedAt": "2026-11-15",
     "note": "@ZefWasHere is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
+ "zilxbt": {
+  "handle": "zilxbt",
+  "name": "zilxbt",
+  "wallets": [
+   {
+    "address": "FSAmbD6jm6SZZQadSJeC1paX3oTtAiY9hTx1UYzVoXqj",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://subglow.io/trader/FSAmbD6jm6SZZQadSJeC1paX3oTtAiY9hTx1UYzVoXqj",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by subglow.io (third-party tracker)."
    }
   ]
  },
