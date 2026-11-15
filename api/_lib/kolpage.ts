@@ -1,4 +1,6 @@
 // KOL page: for each wallet on a KOL's map, current holdings (with % of supply) and recent trades grouped by coin.
+import type { CoinHistory } from "./coinhistory.js";
+import { coinHistory } from "./coinhistory.js";
 import { rpc } from "./solana.js";
 import { walletHistory, type RawTx, type TokenBal } from "./history.js";
 import { extractTrades } from "./receipt.js";
@@ -17,7 +19,7 @@ interface DasAsset {
 
 export interface Holding {
   mint: string; symbol: string; name: string; amount: number; pctOfSupply: number | null; usdValue: number | null;
-  how?: { bought: number; boughtSol: number; receivedFree: number; firstTx: string | null; createdByThem: boolean }; // checked for big holdings
+  history?: CoinHistory["summary"] & { createdByThem: boolean; txCount: number; complete: boolean };
 }
 export interface CoinActivity {
   mint: string; symbol: string; name: string;
@@ -127,23 +129,15 @@ export async function buildKolPage(handle: string) {
         holdingsOf(w.address).catch(() => [] as Holding[]),
         walletHistory(w.address, { sort: "desc", limit: 100, maxPages: 2 }).catch(() => [] as RawTx[]),
       ]);
-      // How were the big holdings (>=5% of supply) acquired? Bought, or received free by transfer.
-      const big = holdings.filter((h) => (h.pctOfSupply ?? 0) >= 5).slice(0, 12);
+      // Summaries for the coins that matter most: top 12 by value plus every 5%+ holding (max 20).
+      const byValue = [...holdings].sort((a, b) => (b.usdValue ?? 0) - (a.usdValue ?? 0)).slice(0, 12);
+      const big = holdings.filter((h) => (h.pctOfSupply ?? 0) >= 5);
+      const pick = [...new Map([...big, ...byValue].map((h) => [h.mint, h])).values()].slice(0, 20);
       await Promise.all(
-        big.map(async (h) => {
-          const [mtx, first] = await Promise.all([
-            walletHistory(w.address, { mint: h.mint, sort: "desc", maxPages: 1 }).catch(() => [] as RawTx[]),
-            walletHistory(h.mint, { sort: "asc", limit: 1, maxPages: 1, tokenAccounts: false }).catch(() => [] as RawTx[]),
-          ]);
-          const creator = first[0] ? first[0].transaction.message.accountKeys.map(keyOf)[0] : null;
-          const t = extractTrades(mtx, h.mint, [w.address]);
-          h.how = {
-            bought: t.filter((x) => x.side === "buy").reduce((a, x) => a + x.tokenAmount, 0),
-            boughtSol: t.filter((x) => x.side === "buy").reduce((a, x) => a + x.sol, 0),
-            receivedFree: t.filter((x) => x.side === "transfer_in").reduce((a, x) => a + x.tokenAmount, 0),
-            firstTx: t[0]?.signature ?? null,
-            createdByThem: creator === w.address,
-          };
+        pick.map(async (h) => {
+          const ch = await coinHistory(w.address, h.mint).catch(() => null);
+          if (!ch) return;
+          h.history = { ...ch.summary, createdByThem: ch.createdByThem, txCount: ch.rows.length, complete: ch.complete };
         }),
       );
       return { w, holdings, activity: activityFrom(txs, w.address), txCount: txs.length, oldest: txs.at(-1)?.blockTime ?? null };
@@ -162,7 +156,7 @@ export async function buildKolPage(handle: string) {
       counted: CONFIRMED.includes(w.confidence),
       sourceUrl: w.sourceUrl,
       note: w.note,
-      holdings: holdings.slice(0, 50),
+      holdings: holdings.slice(0, 100),
       activity: [...activity.values()]
         .map((a) => {
           const i = info.get(a.mint);

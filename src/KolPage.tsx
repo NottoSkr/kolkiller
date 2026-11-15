@@ -1,39 +1,268 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "./session";
 import type { Confidence } from "./types";
 
+interface Summary {
+  bought: number; boughtSol: number; boughtUsd: number; sold: number; soldSol: number; soldUsd: number;
+  receivedFree: number; sentOut: number; avgEntrySol: number | null; avgExitSol: number | null; realizedSol: number;
+  firstTime: number | null; lastTime: number | null; freeFrom: { wallet: string; tokens: number; isCreator: boolean }[];
+}
 interface Holding {
   mint: string; symbol: string; name: string; amount: number; pctOfSupply: number | null; usdValue: number | null;
-  how?: { bought: number; boughtSol: number; receivedFree: number; firstTx: string | null; createdByThem: boolean };
+  history?: Summary & { createdByThem: boolean; txCount: number; complete: boolean };
 }
 interface Activity {
   mint: string; symbol: string; name: string; buys: number; sells: number; transfersIn: number; transfersOut: number;
   tokensBought: number; tokensSold: number; solSpent: number; solReceived: number; usdSpent: number; usdReceived: number;
   pctOfSupplyBought: number | null; firstTime: number; lastTime: number;
 }
-interface PageData {
-  handle: string;
-  name?: string;
-  wallets: {
-    address: string; confidence: Confidence; counted: boolean; sourceUrl: string; note?: string;
-    holdings: Holding[]; activity: Activity[]; activityCovers: { txs: number; since: number | null };
-  }[];
-  cached?: boolean;
+interface WalletData {
+  address: string; confidence: Confidence; counted: boolean; sourceUrl: string; note?: string;
+  holdings: Holding[]; activity: Activity[]; activityCovers: { txs: number; since: number | null };
 }
+interface PageData { handle: string; name?: string; wallets: WalletData[]; cached?: boolean }
+interface Row {
+  signature: string; time: number; side: "buy" | "sell" | "transfer_in" | "transfer_out";
+  tokenAmount: number; sol: number; usd: number; counterparty: string | null; balanceAfter: number;
+}
+interface FullHistory { rows: Row[]; complete: boolean; creator: string | null; createdByThem: boolean; summary: Summary }
 
 const fmt = (n: number, d = 2) => n.toLocaleString(undefined, { maximumFractionDigits: d });
+const big = (n: number) => (n >= 1e9 ? `${fmt(n / 1e9, 2)}B` : n >= 1e6 ? `${fmt(n / 1e6, 2)}M` : n >= 1e3 ? `${fmt(n / 1e3, 1)}K` : fmt(n, 2));
 const pct = (n: number | null) => (n == null ? "–" : `${n < 0.01 && n > 0 ? "<0.01" : fmt(n, 2)}%`);
+const usd = (n: number | null) => (n == null ? "–" : `$${fmt(n, n < 10 ? 2 : 0)}`);
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const coinName = (c: { symbol: string; name: string; mint: string }) => c.symbol || c.name || short(c.mint);
-const when = (t: number) => new Date(t * 1000).toLocaleString();
+const when = (t: number) => new Date(t * 1000).toLocaleString(undefined, { month: "short", day: "numeric", year: "2-digit", hour: "numeric", minute: "2-digit" });
+const solscan = (k: "tx" | "account" | "token", v: string) => `https://solscan.io/${k}/${v}`;
 
-const LABEL: Record<Confidence, string> = {
-  "self-posted": "Posted by them",
-  "linked-account": "Linked by them",
-  "public-attribution": "Publicly tied",
-  "tracker-label": "Tracker label",
-  "funding-link": "Funding link only",
+const LABEL: Record<Confidence, { text: string; cls: string }> = {
+  "self-posted": { text: "Posted by them", cls: "bg-green-900 text-green-300" },
+  "linked-account": { text: "Linked by them", cls: "bg-emerald-900 text-emerald-300" },
+  "public-attribution": { text: "Publicly tied", cls: "bg-sky-900 text-sky-300" },
+  "tracker-label": { text: "Tracker label", cls: "bg-amber-950 text-amber-300" },
+  "funding-link": { text: "Funding link only", cls: "bg-zinc-800 text-zinc-400" },
 };
+
+/** How they got the coin, in one tag. */
+function howTag(h: Holding): { text: string; cls: string } | null {
+  const s = h.history;
+  if (!s) return null;
+  if (s.createdByThem) return { text: "Created it", cls: "bg-purple-950 text-purple-300" };
+  if (s.bought > 0 && s.receivedFree > 0) return { text: "Bought + got free", cls: "bg-amber-950 text-amber-300" };
+  if (s.receivedFree > 0) return { text: "Got free", cls: "bg-amber-950 text-amber-300" };
+  if (s.bought > 0) return { text: "Bought", cls: "bg-zinc-800 text-zinc-300" };
+  return null;
+}
+
+const SIDE: Record<Row["side"], { text: string; cls: string }> = {
+  buy: { text: "BUY", cls: "text-green-400" },
+  sell: { text: "SELL", cls: "text-red-400" },
+  transfer_in: { text: "IN (free)", cls: "text-amber-300" },
+  transfer_out: { text: "OUT", cls: "text-zinc-400" },
+};
+
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="rounded-lg bg-zinc-950 p-2">
+      <div className="text-[11px] text-zinc-500">{label}</div>
+      <div className="font-bold">{value}</div>
+      {sub && <div className="text-[11px] text-zinc-500">{sub}</div>}
+    </div>
+  );
+}
+
+/** Expanded coin: summary + every transaction. */
+function CoinDetail({ wallet, h }: { wallet: string; h: Holding }) {
+  const [data, setData] = useState<FullHistory | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    api<FullHistory>(`/api/kolcoin?wallet=${wallet}&mint=${h.mint}`).then(setData).catch((e) => setError(e.message));
+  }, [wallet, h.mint]);
+
+  if (error) return <p className="mt-2 text-xs text-red-300">{error}</p>;
+  if (!data) return <p className="mt-2 text-xs text-zinc-500">Loading full history…</p>;
+  const s = data.summary;
+  return (
+    <div className="mt-3 space-y-3">
+      <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+        <Stat label="Bought" value={s.bought ? big(s.bought) : "–"} sub={s.boughtSol ? `${fmt(s.boughtSol, 3)} SOL${s.boughtUsd ? ` + $${fmt(s.boughtUsd)}` : ""}` : undefined} />
+        <Stat label="Sold" value={s.sold ? big(s.sold) : "–"} sub={s.soldSol ? `${fmt(s.soldSol, 3)} SOL${s.soldUsd ? ` + $${fmt(s.soldUsd)}` : ""}` : undefined} />
+        <Stat label="Got free" value={s.receivedFree ? big(s.receivedFree) : "–"} sub={s.sentOut ? `sent out ${big(s.sentOut)}` : undefined} />
+        <Stat label="Avg entry" value={s.avgEntrySol ? `${s.avgEntrySol.toPrecision(3)} SOL` : "–"} />
+        <Stat label="Avg exit" value={s.avgExitSol ? `${s.avgExitSol.toPrecision(3)} SOL` : "–"} />
+        <Stat label="Realized" value={`${s.realizedSol >= 0 ? "+" : ""}${fmt(s.realizedSol, 3)} SOL`} sub="sells minus buys" />
+      </div>
+
+      {s.freeFrom.length > 0 && (
+        <div className="text-xs text-zinc-400">
+          Free tokens came from:{" "}
+          {s.freeFrom.map((f) => (
+            <span key={f.wallet} className="mr-2">
+              {f.wallet === "unknown" ? "unknown" : (
+                <a className="font-mono underline" href={solscan("account", f.wallet)} target="_blank" rel="noreferrer">
+                  {short(f.wallet)}
+                </a>
+              )}
+              {f.isCreator && <b className="text-purple-300"> (the coin&apos;s creator)</b>} · {big(f.tokens)}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="max-h-80 overflow-y-auto rounded-lg border border-zinc-800">
+        <table className="w-full text-left text-xs">
+          <thead className="sticky top-0 bg-zinc-900 text-zinc-500">
+            <tr>
+              <th className="p-2">When</th>
+              <th className="p-2">What</th>
+              <th className="p-2 text-right">Tokens</th>
+              <th className="p-2 text-right">SOL / $</th>
+              <th className="p-2 text-right">Balance after</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...data.rows].reverse().map((r) => (
+              <tr key={r.signature} className="border-t border-zinc-800">
+                <td className="p-2 whitespace-nowrap">
+                  <a className="hover:underline" href={solscan("tx", r.signature)} target="_blank" rel="noreferrer">
+                    {when(r.time)}
+                  </a>
+                </td>
+                <td className={`p-2 font-semibold ${SIDE[r.side].cls}`}>
+                  {SIDE[r.side].text}
+                  {r.counterparty && <span className="ml-1 font-mono font-normal text-zinc-500">{r.side === "transfer_in" ? "from" : "to"} {short(r.counterparty)}</span>}
+                </td>
+                <td className="p-2 text-right">{big(r.tokenAmount)}</td>
+                <td className="p-2 text-right">{r.sol > 0.0005 ? `${fmt(r.sol, 3)}` : r.usd > 0.05 ? `$${fmt(r.usd)}` : "–"}</td>
+                <td className="p-2 text-right">{big(r.balanceAfter)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[11px] text-zinc-500">
+        {data.rows.length} transactions{data.complete ? ", full history" : " (most recent 1,000)"}. Prices exclude network fees.
+      </p>
+    </div>
+  );
+}
+
+function WalletSection({ w }: { w: WalletData }) {
+  const [sort, setSort] = useState<"value" | "supply">("value");
+  const [open, setOpen] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const holdings = useMemo(
+    () => [...w.holdings].sort((a, b) => (sort === "value" ? (b.usdValue ?? -1) - (a.usdValue ?? -1) : (b.pctOfSupply ?? 0) - (a.pctOfSupply ?? 0))),
+    [w.holdings, sort],
+  );
+  const shown = showAll ? holdings : holdings.slice(0, 15);
+  const total = w.holdings.reduce((s, h) => s + (h.usdValue ?? 0), 0);
+  const fivePlus = w.holdings.filter((h) => (h.pctOfSupply ?? 0) >= 5).length;
+  const freeBig = w.holdings.filter((h) => (h.history?.receivedFree ?? 0) > 0).length;
+  const trades = w.activity.filter((a) => a.buys + a.sells > 0);
+
+  return (
+    <section className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <a className="font-mono hover:underline" href={solscan("account", w.address)} target="_blank" rel="noreferrer">
+          {short(w.address)}
+        </a>
+        <a className={`rounded px-2 py-0.5 text-xs ${LABEL[w.confidence].cls}`} href={w.sourceUrl} target="_blank" rel="noreferrer">
+          {LABEL[w.confidence].text} · proof
+        </a>
+      </div>
+      {!w.counted && <p className="mt-1 text-xs text-amber-300/80">Tracker label only: not confirmed by them, so it isn&apos;t used in receipts.</p>}
+
+      <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+        <Stat label="Holdings value" value={usd(total)} sub="priced coins only" />
+        <Stat label="Coins held" value={String(w.holdings.length)} />
+        <Stat label="Holds 5%+ of supply" value={String(fivePlus)} sub="coins" />
+        <Stat label="Got free (top coins)" value={String(freeBig)} sub="coins" />
+      </div>
+
+      <div className="mt-5 flex items-center justify-between">
+        <h2 className="font-bold">Holdings</h2>
+        <div className="flex gap-1 text-xs">
+          {(["value", "supply"] as const).map((k) => (
+            <button key={k} onClick={() => setSort(k)} className={`rounded px-2 py-1 ${sort === k ? "bg-zinc-100 text-zinc-900" : "bg-zinc-800"}`}>
+              {k === "value" ? "By $ value" : "By % of supply"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="text-[11px] text-zinc-500">Tap a coin for its full history.</p>
+
+      <ul className="mt-2 divide-y divide-zinc-800 rounded-lg border border-zinc-800">
+        {shown.map((h) => {
+          const tag = howTag(h);
+          const isOpen = open === h.mint;
+          return (
+            <li key={h.mint} className="p-2">
+              <button className="flex w-full items-center justify-between gap-2 text-left" onClick={() => setOpen(isOpen ? null : h.mint)}>
+                <span className="min-w-0">
+                  <b>{coinName(h)}</b> <span className="text-zinc-500">{h.name && h.symbol ? h.name : ""}</span>
+                  <span className="mt-0.5 flex flex-wrap gap-1">
+                    {tag && <span className={`rounded px-1.5 text-[11px] ${tag.cls}`}>{tag.text}</span>}
+                    {(h.pctOfSupply ?? 0) >= 5 && <span className="rounded bg-red-950 px-1.5 text-[11px] text-red-300">{pct(h.pctOfSupply)} of supply</span>}
+                    {h.history && h.history.realizedSol !== 0 && (
+                      <span className={`rounded px-1.5 text-[11px] ${h.history.realizedSol > 0 ? "bg-green-950 text-green-300" : "bg-zinc-800 text-zinc-400"}`}>
+                        realized {h.history.realizedSol > 0 ? "+" : ""}
+                        {fmt(h.history.realizedSol, 2)} SOL
+                      </span>
+                    )}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right text-xs">
+                  <div className="font-semibold">{usd(h.usdValue)}</div>
+                  <div className="text-zinc-500">
+                    {big(h.amount)} · {pct(h.pctOfSupply)}
+                  </div>
+                  <div className="text-zinc-500">{isOpen ? "▾" : "▸"}</div>
+                </span>
+              </button>
+              {isOpen && (
+                <>
+                  <a className="mt-1 block font-mono text-[11px] text-zinc-500 hover:underline" href={solscan("token", h.mint)} target="_blank" rel="noreferrer">
+                    {h.mint}
+                  </a>
+                  <CoinDetail wallet={w.address} h={h} />
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {holdings.length > 15 && (
+        <button className="mt-2 text-xs text-zinc-400 underline" onClick={() => setShowAll(!showAll)}>
+          {showAll ? "Show fewer" : `Show all ${holdings.length} coins`}
+        </button>
+      )}
+
+      <h2 className="mt-6 font-bold">Recent trades</h2>
+      <p className="text-[11px] text-zinc-500">
+        Last {w.activityCovers.txs} transactions{w.activityCovers.since ? ` (since ${when(w.activityCovers.since)})` : ""}. Free transfers in are hidden here.
+      </p>
+      {trades.length === 0 ? (
+        <p className="mt-2 text-xs text-zinc-500">No buys or sells in that window.</p>
+      ) : (
+        <ul className="mt-2 space-y-1 text-xs">
+          {trades.slice(0, 25).map((a) => (
+            <li key={a.mint} className="flex justify-between gap-2 rounded bg-zinc-950 px-2 py-1">
+              <span>
+                <b>{coinName(a)}</b> <span className="text-zinc-500">{when(a.lastTime)}</span>
+              </span>
+              <span className="text-right">
+                {a.buys > 0 && <span className="text-green-400">{a.buys} buy · {fmt(a.solSpent, 2)} SOL </span>}
+                {a.sells > 0 && <span className="text-red-400">{a.sells} sell · {fmt(a.solReceived, 2)} SOL</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 export default function KolPage({ handle }: { handle: string }) {
   const [data, setData] = useState<PageData | null>(null);
@@ -44,7 +273,7 @@ export default function KolPage({ handle }: { handle: string }) {
   }, [handle]);
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-8">
+    <main className="mx-auto max-w-2xl px-4 py-8">
       <a href="/" className="text-sm text-zinc-500 hover:underline">
         ← KOL <span className="text-red-500">Killer</span>
       </a>
@@ -53,115 +282,13 @@ export default function KolPage({ handle }: { handle: string }) {
         @{handle} on X
       </a>
 
-      {!data && !error && <p className="mt-6 text-sm text-zinc-400">Loading wallets, holdings and activity… (up to ~20s)</p>}
+      {!data && !error && <p className="mt-6 text-sm text-zinc-400">Loading wallets, holdings and history… (up to ~30s)</p>}
       {error && <p className="mt-6 rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>}
-
-      {data?.wallets.map((w) => (
-        <section key={w.address} className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm">
-          <div className="flex items-center justify-between gap-2">
-            <a className="font-mono hover:underline" href={`https://solscan.io/account/${w.address}`} target="_blank" rel="noreferrer">
-              {short(w.address)}
-            </a>
-            <span className={`rounded px-2 py-0.5 text-xs ${w.counted ? "bg-emerald-900 text-emerald-300" : "bg-amber-950 text-amber-300"}`}>
-              {LABEL[w.confidence]}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-zinc-500">
-            {w.note}{" "}
-            <a className="underline" href={w.sourceUrl} target="_blank" rel="noreferrer">
-              Proof
-            </a>
-          </p>
-
-          <h3 className="mt-4 font-bold text-zinc-300">Holding now</h3>
-          <p className="text-xs text-zinc-500">
-            Big holdings (5%+ of supply) show whether they were bought or received free. Famous wallets often get sent tokens they never asked for.
-          </p>
-          {w.holdings.length === 0 ? (
-            <p className="text-zinc-500">No tokens.</p>
-          ) : (
-            <ul className="mt-1 space-y-1 text-xs">
-              {w.holdings.slice(0, 25).map((h) => (
-                <li key={h.mint}>
-                  <div className="flex justify-between gap-2">
-                    <a className="hover:underline" href={`/?coin=${h.mint}`}>
-                      {coinName(h)}
-                    </a>
-                    <span className={`text-right ${h.pctOfSupply != null && h.pctOfSupply >= 5 ? "font-bold text-red-300" : "text-zinc-400"}`}>
-                      {fmt(h.amount, 0)} · {pct(h.pctOfSupply)} of supply{h.usdValue != null && ` · $${fmt(h.usdValue, 0)}`}
-                    </span>
-                  </div>
-                  {h.how && (
-                    <div className="text-right text-zinc-500">
-                      {h.how.createdByThem && <span className="font-semibold text-red-300">this wallet created the coin · </span>}
-                      {h.how.bought > 0 && <>bought {fmt(h.how.bought, 0)} for {fmt(h.how.boughtSol, 2)} SOL</>}
-                      {h.how.bought > 0 && h.how.receivedFree > 0 && " · "}
-                      {h.how.receivedFree > 0 && <span className="text-amber-300">received {fmt(h.how.receivedFree, 0)} without paying</span>}
-                      {h.how.bought === 0 && h.how.receivedFree === 0 && "how it arrived: not found in recent history"}
-                      {h.how.firstTx && (
-                        <>
-                          {" · "}
-                          <a className="underline" href={`https://solscan.io/tx/${h.how.firstTx}`} target="_blank" rel="noreferrer">
-                            proof
-                          </a>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <h3 className="mt-4 font-bold text-zinc-300">Recent activity by coin</h3>
-          <p className="text-xs text-zinc-500">
-            Last {w.activityCovers.txs} transactions{w.activityCovers.since ? ` (since ${when(w.activityCovers.since)})` : ""}.
-          </p>
-          {w.activity.length === 0 ? (
-            <p className="text-zinc-500">No recent trades.</p>
-          ) : (
-            <ul className="mt-1 space-y-2 text-xs">
-              {w.activity.slice(0, 40).map((a) => (
-                <li key={a.mint} className="rounded-lg border border-zinc-800 p-2">
-                  <div className="flex justify-between gap-2">
-                    <a className="font-semibold hover:underline" href={`/?coin=${a.mint}`}>
-                      {coinName(a)}
-                    </a>
-                    <span className="text-zinc-500">{when(a.lastTime)}</span>
-                  </div>
-                  <div className="mt-0.5 text-zinc-400">
-                    {a.buys > 0 && (
-                      <>
-                        <span className="text-green-400">{a.buys} buy{a.buys > 1 ? "s" : ""}</span> {fmt(a.solSpent, 2)} SOL
-                        {a.usdSpent > 0.05 && ` + $${fmt(a.usdSpent)}`}
-                        {a.pctOfSupplyBought != null && (
-                          <span className={a.pctOfSupplyBought >= 5 ? "font-bold text-red-300" : ""}> ({pct(a.pctOfSupplyBought)} of supply)</span>
-                        )}
-                        {" · "}
-                      </>
-                    )}
-                    {a.sells > 0 && (
-                      <>
-                        <span className="text-red-400">{a.sells} sell{a.sells > 1 ? "s" : ""}</span> {fmt(a.solReceived, 2)} SOL
-                        {a.usdReceived > 0.05 && ` + $${fmt(a.usdReceived)}`}
-                        {" · "}
-                      </>
-                    )}
-                    {a.transfersIn > 0 && <>{a.transfersIn} in by transfer · </>}
-                    {a.transfersOut > 0 && <>{a.transfersOut} out by transfer · </>}
-                    first {when(a.firstTime)}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ))}
+      {data?.wallets.map((w) => <WalletSection key={w.address} w={w} />)}
 
       {data && (
         <p className="mt-6 text-center text-xs text-zinc-600">
-          On-chain facts only. "Tracker label" wallets are labeled by a third party and aren&apos;t confirmed by the KOL.{" "}
-          {data.cached && "Saved result (under 5 min old)."}
+          On-chain facts only. &quot;Got free&quot; means tokens arrived with no payment from this wallet. {data.cached && "Saved result (under 5 min old)."}
         </p>
       )}
     </main>
