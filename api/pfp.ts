@@ -27,7 +27,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     await kv("SET", key, url, "EX", 21600).catch(() => {});
   }
   if (url === "none") {
-    res.setHeader("Cache-Control", "public, s-maxage=3600");
+    res.setHeader("Cache-Control", "public, s-maxage=600");
     return res.status(404).end();
   }
   res.setHeader("Cache-Control", "public, s-maxage=21600, max-age=3600");
