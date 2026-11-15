@@ -4,7 +4,7 @@ import type { Confidence } from "./types";
 
 interface Holding {
   mint: string; symbol: string; name: string; amount: number; pctOfSupply: number | null; usdValue: number | null;
-  how?: { bought: number; boughtSol: number; receivedFree: number; firstTx: string | null };
+  how?: { bought: number; boughtSol: number; receivedFree: number; firstTx: string | null; createdByThem: boolean };
 }
 interface Activity {
   mint: string; symbol: string; name: string; buys: number; sells: number; transfersIn: number; transfersOut: number;
@@ -93,9 +93,10 @@ export default function KolPage({ handle }: { handle: string }) {
                   </div>
                   {h.how && (
                     <div className="text-right text-zinc-500">
+                      {h.how.createdByThem && <span className="font-semibold text-red-300">this wallet created the coin · </span>}
                       {h.how.bought > 0 && <>bought {fmt(h.how.bought, 0)} for {fmt(h.how.boughtSol, 2)} SOL</>}
                       {h.how.bought > 0 && h.how.receivedFree > 0 && " · "}
-                      {h.how.receivedFree > 0 && <span className="text-amber-300">received {fmt(h.how.receivedFree, 0)} free by transfer</span>}
+                      {h.how.receivedFree > 0 && <span className="text-amber-300">received {fmt(h.how.receivedFree, 0)} without paying</span>}
                       {h.how.bought === 0 && h.how.receivedFree === 0 && "how it arrived: not found in recent history"}
                       {h.how.firstTx && (
                         <>

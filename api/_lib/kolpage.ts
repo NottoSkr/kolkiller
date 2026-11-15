@@ -17,7 +17,7 @@ interface DasAsset {
 
 export interface Holding {
   mint: string; symbol: string; name: string; amount: number; pctOfSupply: number | null; usdValue: number | null;
-  how?: { bought: number; boughtSol: number; receivedFree: number; firstTx: string | null }; // checked for big holdings
+  how?: { bought: number; boughtSol: number; receivedFree: number; firstTx: string | null; createdByThem: boolean }; // checked for big holdings
 }
 export interface CoinActivity {
   mint: string; symbol: string; name: string;
@@ -131,13 +131,18 @@ export async function buildKolPage(handle: string) {
       const big = holdings.filter((h) => (h.pctOfSupply ?? 0) >= 5).slice(0, 12);
       await Promise.all(
         big.map(async (h) => {
-          const mtx = await walletHistory(w.address, { mint: h.mint, sort: "desc", maxPages: 1 }).catch(() => [] as RawTx[]);
+          const [mtx, first] = await Promise.all([
+            walletHistory(w.address, { mint: h.mint, sort: "desc", maxPages: 1 }).catch(() => [] as RawTx[]),
+            walletHistory(h.mint, { sort: "asc", limit: 1, maxPages: 1, tokenAccounts: false }).catch(() => [] as RawTx[]),
+          ]);
+          const creator = first[0] ? first[0].transaction.message.accountKeys.map(keyOf)[0] : null;
           const t = extractTrades(mtx, h.mint, [w.address]);
           h.how = {
             bought: t.filter((x) => x.side === "buy").reduce((a, x) => a + x.tokenAmount, 0),
             boughtSol: t.filter((x) => x.side === "buy").reduce((a, x) => a + x.sol, 0),
             receivedFree: t.filter((x) => x.side === "transfer_in").reduce((a, x) => a + x.tokenAmount, 0),
             firstTx: t[0]?.signature ?? null,
+            createdByThem: creator === w.address,
           };
         }),
       );

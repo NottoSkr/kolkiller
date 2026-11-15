@@ -4,8 +4,8 @@
 //  - token amount = change in the target token across the KOL's verified wallets
 //  - quote = change in SOL (+wrapped SOL) and in stablecoins (USDC/USDT)
 //  - network fees and token-account rent are added back so they don't distort the price
-// Moving tokens between the KOL's own wallets cancels out. Tokens arriving or leaving with
-// no SOL/stablecoin on the other side are labeled transfers, not buys or sells.
+// Moving tokens between the KOL's own wallets cancels out. Tokens arriving with no SOL/stablecoin
+// paid (or leaving with none received) are labeled transfers, not buys or sells.
 import type { RawTx, TokenBal } from "./history.js";
 
 const WSOL = "So11111111111111111111111111111111111111112";
@@ -89,12 +89,14 @@ export function extractTrades(txs: RawTx[], mint: string, wallets: string[]): Tr
     if (own.has(keys[0])) lamports += tx.meta.fee; // network fee isn't a price
 
     const solDelta = lamports / 1e9 + wsol + rentAdj;
-    const hasQuote = Math.abs(solDelta) > 0.0005 || Math.abs(stable) > 0.05;
     const isIn = tok > 0;
+    // A buy needs SOL/stables to actually leave the wallet; a sell needs them to come in.
+    const paid = solDelta < -0.0005 || stable < -0.05;
+    const received = solDelta > 0.0005 || stable > 0.05;
     trades.push({
       signature: sig,
       time: tx.blockTime,
-      side: isIn ? (hasQuote ? "buy" : "transfer_in") : hasQuote ? "sell" : "transfer_out",
+      side: isIn ? (paid ? "buy" : "transfer_in") : received ? "sell" : "transfer_out",
       tokenAmount: Math.abs(tok),
       sol: Math.max(0, isIn ? -solDelta : solDelta),
       usd: Math.max(0, isIn ? -stable : stable),
