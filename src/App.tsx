@@ -36,19 +36,19 @@ export default function App() {
   const [kol, setKol] = useState<{ handle: string; name?: string; wallets: WalletLink[] } | null>(null);
   const [kolError, setKolError] = useState("");
 
-  const [kolList, setKolList] = useState<{ h: string; n: string; proven: boolean }[]>([]);
+  const [kolList, setKolList] = useState<{ h: string; n: string; proven: boolean; a?: string[] }[]>([]);
   useEffect(() => {
-    api<{ h: string; n: string; proven: boolean }[]>("/api/kols").then(setKolList).catch(() => {});
+    api<{ h: string; n: string; proven: boolean; a?: string[] }[]>("/api/kols").then(setKolList).catch(() => {});
   }, []);
   const q = kolInput.trim().replace(/^@/, "").toLowerCase();
   const suggestions = q
     ? kolList
         .map((k) => {
-          const h = k.h, n = k.n.toLowerCase();
-          const score = h === q ? 0 : h.startsWith(q) ? 1 : n.startsWith(q) ? 2 : h.includes(q) ? 3 : n.includes(q) ? 4 : 9;
+          const h = k.h, n = k.n.toLowerCase(), a = k.a ?? [];
+          const score = h === q || a.includes(q) ? 0 : h.startsWith(q) || a.some((x) => x.startsWith(q)) ? 1 : n.startsWith(q) ? 2 : h.includes(q) ? 3 : n.includes(q) ? 4 : 9;
           return { k, score };
         })
-        .filter((x) => x.score < 9 && x.k.h !== q)
+        .filter((x) => x.score < 9)
         .sort((a, b) => a.score - b.score || Number(b.k.proven) - Number(a.k.proven) || a.k.h.length - b.k.h.length)
         .slice(0, 2)
         .map((x) => x.k)
@@ -74,6 +74,14 @@ export default function App() {
     setLoading(true);
     setError("");
     setData(null);
+    const typed = p.trim();
+    if (typed && !/\/status(es)?\/\d/.test(typed) && /^@?[A-Za-z0-9_]{1,15}$/.test(typed.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, ""))) {
+      // A handle, not a post: receipts need one specific post. Point them to the KOL lookup instead.
+      setKolInput(typed.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").replace(/^@/, ""));
+      setError("A receipt needs a link to one specific X post (x.com/handle/status/...). To see this KOL's wallets and holdings, use \"Look up a KOL\" below (filled in for you).");
+      setLoading(false);
+      return;
+    }
     try {
       if (!p.trim() && c.trim()) {
         // Only a CA? That's a coin lookup.
@@ -137,7 +145,7 @@ export default function App() {
       >
         <input
           className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 text-sm outline-none focus:border-red-500"
-          placeholder="X post link (https://x.com/handle/status/...)"
+          placeholder="X post link (https://x.com/handle/status/...), not just a handle"
           value={post}
           onChange={(e) => setPost(e.target.value)}
           inputMode="url"
@@ -194,7 +202,8 @@ export default function App() {
           className="mt-2 flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            const h = kolInput.trim().replace(/^@/, "");
+            // Exact handle or nickname → that KOL; otherwise the top suggestion; otherwise what was typed.
+            const h = suggestions[0] && (suggestions[0].h === q || suggestions[0].a?.includes(q) || suggestions.length === 1) ? suggestions[0].h : q;
             if (h) window.location.href = `/kol/${h}`;
           }}
         >

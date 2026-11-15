@@ -272,18 +272,24 @@ export default function KolPage({ handle }: { handle: string }) {
     api<PageData>(`/api/kolpage?handle=${encodeURIComponent(handle)}`).then(setData).catch((e) => setError(e.message));
   }, [handle]);
 
+  const h = data?.handle ?? handle;
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">
       <a href="/" className="text-sm text-zinc-500 hover:underline">
         ← KOL <span className="text-red-500">Killer</span>
       </a>
       <h1 className="mt-2 text-2xl font-black">{data?.name ?? `@${handle}`}</h1>
-      <a className="text-sm text-zinc-400 hover:underline" href={`https://x.com/${handle}`} target="_blank" rel="noreferrer">
-        @{handle} on X
+      <a className="text-sm text-zinc-400 hover:underline" href={`https://x.com/${h}`} target="_blank" rel="noreferrer">
+        @{h} on X
       </a>
 
       {!data && !error && <p className="mt-6 text-sm text-zinc-400">Loading wallets, holdings and history… (up to ~30s)</p>}
       {error && <p className="mt-6 rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>}
+      {data && data.wallets.length === 0 && (
+        <p className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-sm text-zinc-300">
+          No wallet proven for @{h} yet. We only add a wallet when they posted it themselves or linked it to their X account. Rumored wallets aren&apos;t shown.
+        </p>
+      )}
       {data?.wallets.map((w) => <WalletSection key={w.address} w={w} />)}
 
       {data && (

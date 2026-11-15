@@ -36,7 +36,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const post = parsePostLink(String(req.query.post ?? ""));
     const ca = String(req.query.ca ?? "").trim();
     const hours = Math.min(72, Math.max(1, Number(req.query.hours) || 24));
-    if (!post) throw new UserError("That doesn't look like an X post link (x.com/handle/status/123...).");
+    if (!post) throw new UserError("A receipt needs the link to one X post (x.com/handle/status/123...), because the post time is what we check trades against. To see a KOL's wallets and holdings, use Look up a KOL below.");
     if (ca && !SOLANA_ADDR.test(ca)) throw new UserError("That doesn't look like a Solana token address.");
 
     // Free: no confirmed wallets means nothing to look up.

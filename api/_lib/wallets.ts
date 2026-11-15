@@ -53,12 +53,65 @@ export const MANUAL_KOLS: Record<string, KolProfile> = {
       },
     ],
   },
+  a1lon9: {
+    handle: "a1lon9",
+    name: "Alon (pump.fun co-founder)",
+    wallets: [
+      {
+        address: "6DtEedWf9Wk5hA7Xth82Eq441yf5DA4aGLqaQAVfDokm",
+        confidence: "self-posted",
+        sourceUrl: "https://x.com/a1lon9/status/1940454662056169764",
+        addedAt: "2026-11-15",
+        note: "He posted a screenshot of his pump.fun profile (alonalon, 6DtE...Dokm) on Jul 2, 2025. The full address is the pump.fun profile named alonalon.",
+      },
+    ],
+  },
+  florinlunc: {
+    handle: "florinlunc",
+    name: "TolyTolys / Bull Crypto",
+    wallets: [
+      {
+        address: "6PgpHqJkLsWdiRdqyP7Q72CkEht6DssKDRwysj71Kd4j",
+        confidence: "self-posted",
+        sourceUrl: "https://x.com/FlorinLunc",
+        addedAt: "2026-11-15",
+        note: "Posted in full in his X bio.",
+      },
+      {
+        address: "7LpJBPuwQZuUdtUWmhphramaTnkfDnrbuDfzBvPbkWfH",
+        confidence: "linked-account",
+        sourceUrl: "https://pump.fun/profile/7LpJBPuwQZuUdtUWmhphramaTnkfDnrbuDfzBvPbkWfH",
+        addedAt: "2026-11-15",
+        note: "@FlorinLunc is linked on this wallet's pump.fun profile (TolyTolys).",
+      },
+    ],
+  },
+  toly: {
+    handle: "toly",
+    name: "Toly (Anatoly Yakovenko, Solana)",
+    wallets: [],
+  },
+};
+
+/** Nicknames, old handles and pump.fun names → current X handle. */
+export const ALIASES: Record<string, string> = {
+  ansem: "blknoiz06",
+  tolytolys: "florinlunc",
+  aeyakovenko: "toly",
+  anatoly: "toly",
+  alon: "a1lon9",
+  alonalon: "a1lon9",
+};
+
+export const resolveHandle = (h: string): string => {
+  const k = h.trim().replace(/^@/, "").toLowerCase();
+  return ALIASES[k] ?? k;
 };
 
 export const CONFIRMED: Confidence[] = ["self-posted", "public-attribution", "linked-account"];
 
 export function kolProfile(handle: string): KolProfile | null {
-  const key = handle.toLowerCase();
+  const key = resolveHandle(handle);
   const imported = IMPORTED_KOLS[key];
   const manual = MANUAL_KOLS[key];
   if (!imported && !manual) return null;

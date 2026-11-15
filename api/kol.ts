@@ -1,12 +1,12 @@
 // GET /api/kol?handle=somekol → the KOL's wallet-link map with proof links.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { kolProfile } from "./_lib/wallets.js";
+import { kolProfile, resolveHandle } from "./_lib/wallets.js";
 import { sendError, UserError } from "./_lib/http.js";
 import { holdingsOf } from "./_lib/holdings.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
-    const handle = String(req.query.handle ?? "").trim().replace(/^@/, "").toLowerCase();
+    const handle = resolveHandle(String(req.query.handle ?? ""));
     if (!/^[a-z0-9_]{1,15}$/.test(handle)) throw new UserError("Enter an X handle, like @somekol.");
     const profile = kolProfile(handle);
     if (!profile) return res.status(200).json({ handle, wallets: [] });
