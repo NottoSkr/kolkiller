@@ -431,6 +431,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "bandeez": {
+  "handle": "bandeez",
+  "name": "bandit",
+  "wallets": [
+   {
+    "address": "5B79fMkcFeRTiwm7ehsZsFiKsC7m7n1Bgv9yLxPp9q2X",
+    "confidence": "linked-account",
+    "sourceUrl": "https://pump.fun/profile/5B79fMkcFeRTiwm7ehsZsFiKsC7m7n1Bgv9yLxPp9q2X",
+    "addedAt": "2026-11-15",
+    "note": "@bandeez is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
  "bassel_amin": {
   "handle": "bassel_amin",
   "name": "Basel de’ Medici",
@@ -608,6 +621,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "address": "BgYHLmSxRaypCcaQQGGyCmGv5F8SYJYC9VYEoTxVJZ3V",
     "confidence": "tracker-label",
     "sourceUrl": "https://kolscan.io/account/BgYHLmSxRaypCcaQQGGyCmGv5F8SYJYC9VYEoTxVJZ3V",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
+ "canissolana": {
+  "handle": "canissolana",
+  "name": "Canis",
+  "wallets": [
+   {
+    "address": "AzXDG1LSULfMai1Rpw9uzMtk3osdK2vmeBWFYKjymSAo",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/AzXDG1LSULfMai1Rpw9uzMtk3osdK2vmeBWFYKjymSAo",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
    }
@@ -990,6 +1016,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "cryptolyxe": {
+  "handle": "cryptolyxe",
+  "name": "Lyxe",
+  "wallets": [
+   {
+    "address": "HLv6yCEpgjQV9PcKsvJpem8ESyULTyh9HjHn9CtqSek1",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/HLv6yCEpgjQV9PcKsvJpem8ESyULTyh9HjHn9CtqSek1",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
  "cryptooospidey": {
   "handle": "cryptooospidey",
   "name": "Cryptooo-Spidey ❤️",
@@ -1024,6 +1063,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "address": "2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f",
     "confidence": "tracker-label",
     "sourceUrl": "https://kolscan.io/account/2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
+ "cxlturesvz": {
+  "handle": "cxlturesvz",
+  "name": "cxltures",
+  "wallets": [
+   {
+    "address": "3ZtwP8peTwTfLUF1rgUQgUxwyeHCxfmoELXghQzKqnAJ",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/3ZtwP8peTwTfLUF1rgUQgUxwyeHCxfmoELXghQzKqnAJ",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
    }
@@ -1179,6 +1231,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "dior100x": {
+  "handle": "dior100x",
+  "name": "Dior",
+  "wallets": [
+   {
+    "address": "87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ",
+    "confidence": "linked-account",
+    "sourceUrl": "https://pump.fun/profile/87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ",
+    "addedAt": "2026-11-15",
+    "note": "@Dior100x is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
  "dns_err": {
   "handle": "dns_err",
   "name": "dns",
@@ -1280,6 +1345,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://pump.fun/profile/CCUcjek5p6DLoH2YNtjizxYhAnStXAQAGVxhp1cYJF7w",
     "addedAt": "2026-11-15",
     "note": "@elchartox is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
+ "ericcryptoman": {
+  "handle": "ericcryptoman",
+  "name": "Eric Cryptoman",
+  "wallets": [
+   {
+    "address": "EgnY4zmqXuaqodCLW366jjd2ecki6pvmMF74MkSxMFQW",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/EgnY4zmqXuaqodCLW366jjd2ecki6pvmMF74MkSxMFQW",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
    }
   ]
  },
@@ -1517,6 +1595,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "fomomofosol": {
+  "handle": "fomomofosol",
+  "name": "fomo 🧠",
+  "wallets": [
+   {
+    "address": "9FEHWFjgbYnFCRRHkesJNq6znHjc5Aaq7TiKi1rCVSnH",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/9FEHWFjgbYnFCRRHkesJNq6znHjc5Aaq7TiKi1rCVSnH",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
  "freakyfawi": {
   "handle": "freakyfawi",
   "name": "fawi",
@@ -1657,6 +1748,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://pump.fun/profile/DNsh1UfJdxmze6T6GV9QK5SoFm7HsM5TRNxVuwVgo8Zj",
     "addedAt": "2026-11-15",
     "note": "@Hashbergers is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
+ "henn100x": {
+  "handle": "henn100x",
+  "name": "Henn",
+  "wallets": [
+   {
+    "address": "FRbUNvGxYNC1eFngpn7AD3f14aKKTJVC6zSMtvj2dyCS",
+    "confidence": "linked-account",
+    "sourceUrl": "https://pump.fun/profile/FRbUNvGxYNC1eFngpn7AD3f14aKKTJVC6zSMtvj2dyCS",
+    "addedAt": "2026-11-15",
+    "note": "@henn100x is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
    }
   ]
  },
@@ -2005,6 +2109,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "jidn_w": {
+  "handle": "jidn_w",
+  "name": "Jidn",
+  "wallets": [
+   {
+    "address": "3h65MmPZksoKKyEpEjnWU2Yk2iYT5oZDNitGy5cTaxoE",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/3h65MmPZksoKKyEpEjnWU2Yk2iYT5oZDNitGy5cTaxoE",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
  "jijo_exe": {
   "handle": "jijo_exe",
   "name": "Jijo",
@@ -2093,6 +2210,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://pump.fun/profile/4z3WtX32eehkmnaNNstZWyAuVBhj6cgpk5JtkdTa4m4A",
     "addedAt": "2026-11-15",
     "note": "@JSpizzleCrypto is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
+ "juicyfruityy2": {
+  "handle": "juicyfruityy2",
+  "name": "juicyfruity",
+  "wallets": [
+   {
+    "address": "Cv4JVc25RZ7JV8HhEXrnxJjzebMBCqN5prB5ec43aJSz",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/Cv4JVc25RZ7JV8HhEXrnxJjzebMBCqN5prB5ec43aJSz",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
    }
   ]
  },
@@ -2187,6 +2317,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "kitakitsune": {
+  "handle": "kitakitsune",
+  "name": "kitakitsune",
+  "wallets": [
+   {
+    "address": "kita97U8XijSrkwoEa6ViskeJnP8mCYUTsusU5RyaN5",
+    "confidence": "linked-account",
+    "sourceUrl": "https://pump.fun/profile/kita97U8XijSrkwoEa6ViskeJnP8mCYUTsusU5RyaN5",
+    "addedAt": "2026-11-15",
+    "note": "@kitakitsune is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
  "korean_bags": {
   "handle": "korean_bags",
   "name": "KOREAN",
@@ -2236,6 +2379,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://pump.fun/profile/GJA1HEbxGnqBhBifH9uQauzXSB53to5rhDrzmKxhSU65",
     "addedAt": "2026-11-15",
     "note": "@Latuche95 is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
+ "lecksol": {
+  "handle": "lecksol",
+  "name": "Leck",
+  "wallets": [
+   {
+    "address": "98T65wcMEjoNLDTJszBHGZEX75QRe8QaANXokv4yw3Mp",
+    "confidence": "linked-account",
+    "sourceUrl": "https://pump.fun/profile/98T65wcMEjoNLDTJszBHGZEX75QRe8QaANXokv4yw3Mp",
+    "addedAt": "2026-11-15",
+    "note": "@LeckSol is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
    }
   ]
  },
@@ -2525,6 +2681,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "merktrading": {
+  "handle": "merktrading",
+  "name": "MERK",
+  "wallets": [
+   {
+    "address": "4jFPYSoUTRaFbFDJp9QpA1J5pXJmMJYoWhiFTpoLPq6X",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/4jFPYSoUTRaFbFDJp9QpA1J5pXJmMJYoWhiFTpoLPq6X",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
  "merkytrades": {
   "handle": "merkytrades",
   "name": "merky",
@@ -2598,6 +2767,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "address": "3i8akM4xfSX9WKFB5bQ61fmiYkeKQEFqvdMEyu6pSEk9",
     "confidence": "tracker-label",
     "sourceUrl": "https://kolscan.io/account/3i8akM4xfSX9WKFB5bQ61fmiYkeKQEFqvdMEyu6pSEk9",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
+ "mrd_onmemes": {
+  "handle": "mrd_onmemes",
+  "name": "MrDD",
+  "wallets": [
+   {
+    "address": "9udqZzePbx3N7917LK9PzgxrDqQEQDECtLc8KTYCNghX",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/9udqZzePbx3N7917LK9PzgxrDqQEQDECtLc8KTYCNghX",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
    }
@@ -3006,6 +3188,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "padreprints": {
+  "handle": "padreprints",
+  "name": "Padre",
+  "wallets": [
+   {
+    "address": "4Ff9dbi9L93qMvevpESY4YLHtdqTd8Yj8jXj3VwCNY4g",
+    "confidence": "linked-account",
+    "sourceUrl": "https://pump.fun/profile/4Ff9dbi9L93qMvevpESY4YLHtdqTd8Yj8jXj3VwCNY4g",
+    "addedAt": "2026-11-15",
+    "note": "@PadrePrints is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
  "paincrypt0": {
   "handle": "paincrypt0",
   "name": "Pain",
@@ -3081,6 +3276,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://kolscan.io/account/6nhskL8RVpXzWXC7mcC1UXpe3ze2p6P6og1jXVGUW88s",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
+   }
+  ]
+ },
+ "peacefuldestroy": {
+  "handle": "peacefuldestroy",
+  "name": "peacefuldestroy",
+  "wallets": [
+   {
+    "address": "8AtQ4ka3dgtrH1z4Uq3Tm4YdMN3cK5RRj1eKuGNnvenm",
+    "confidence": "linked-account",
+    "sourceUrl": "https://pump.fun/profile/8AtQ4ka3dgtrH1z4Uq3Tm4YdMN3cK5RRj1eKuGNnvenm",
+    "addedAt": "2026-11-15",
+    "note": "@peacefuldestroy is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
    }
   ]
  },
@@ -3240,6 +3448,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "qtdegen": {
+  "handle": "qtdegen",
+  "name": "Qtdegen",
+  "wallets": [
+   {
+    "address": "7tiRXPM4wwBMRMYzmywRAE6jveS3gDbNyxgRrEoU6RLA",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/7tiRXPM4wwBMRMYzmywRAE6jveS3gDbNyxgRrEoU6RLA",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
  "quantgz": {
   "handle": "quantgz",
   "name": "quant",
@@ -3370,6 +3591,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "retardmode": {
+  "handle": "retardmode",
+  "name": "Bobby",
+  "wallets": [
+   {
+    "address": "DBmRHNbSsVX8F6NyVaaaiuGdwo1aYGawiy3jfNcvXYSC",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/DBmRHNbSsVX8F6NyVaaaiuGdwo1aYGawiy3jfNcvXYSC",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
  "riccorosas": {
   "handle": "riccorosas",
   "name": "Ricco 🥀",
@@ -3487,6 +3721,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "s1mple_s1mple": {
+  "handle": "s1mple_s1mple",
+  "name": "^1s1mple",
+  "wallets": [
+   {
+    "address": "AeLaMjzxErZt4drbWVWvcxpVyo8p94xu5vrg41eZPFe3",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/AeLaMjzxErZt4drbWVWvcxpVyo8p94xu5vrg41eZPFe3",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
  "sabby_eth": {
   "handle": "sabby_eth",
   "name": "Sabby",
@@ -3591,6 +3838,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "setuhx": {
+  "handle": "setuhx",
+  "name": "set",
+  "wallets": [
+   {
+    "address": "62N1K57D37AUDGp68tnDYKPjGDsaAAtmo357nBtEtuR",
+    "confidence": "linked-account",
+    "sourceUrl": "https://pump.fun/profile/62N1K57D37AUDGp68tnDYKPjGDsaAAtmo357nBtEtuR",
+    "addedAt": "2026-11-15",
+    "note": "@Setuhx is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
  "sh4vwty": {
   "handle": "sh4vwty",
   "name": "Shawty",
@@ -3664,6 +3924,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "address": "FUZZUhT5qKncddMxLnkeiN7Dh1CmSpWPScp55iexZ85t",
     "confidence": "tracker-label",
     "sourceUrl": "https://kolscan.io/account/FUZZUhT5qKncddMxLnkeiN7Dh1CmSpWPScp55iexZ85t",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
+ "slingoorio": {
+  "handle": "slingoorio",
+  "name": "slingoor",
+  "wallets": [
+   {
+    "address": "5YRgrP3mjGzrzirYYN5HAQH19cTYREYwGxW6XRJQUzij",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/5YRgrP3mjGzrzirYYN5HAQH19cTYREYwGxW6XRJQUzij",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
    }
@@ -3796,6 +4069,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://kolscan.io/account/AXwssg5NjQodKofcLV6ypJL4R5usvysYt9q7YVwjEgAH",
     "addedAt": "2026-11-15",
     "note": "Labeled by Kolscan."
+   }
+  ]
+ },
+ "susocrypto": {
+  "handle": "susocrypto",
+  "name": "Suso",
+  "wallets": [
+   {
+    "address": "CCc5m84JvEoe5cCPV5dYHqiXCuvNHpFpAuUB6ggsCRUg",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/CCc5m84JvEoe5cCPV5dYHqiXCuvNHpFpAuUB6ggsCRUg",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan. Its pump.fun profile links a different X account (@Suso100x)."
    }
   ]
  },
@@ -4046,6 +4332,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
    }
   ]
  },
+ "trishhxy": {
+  "handle": "trishhxy",
+  "name": "trisha",
+  "wallets": [
+   {
+    "address": "4Dm3g5goQkaaXM4s7sphZzk8Vqb39j2mjhABrannMGmj",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/4Dm3g5goQkaaXM4s7sphZzk8Vqb39j2mjhABrannMGmj",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan."
+   }
+  ]
+ },
  "trunoest": {
   "handle": "trunoest",
   "name": "trunoest",
@@ -4251,6 +4550,19 @@ export const IMPORTED_KOLS: Record<string, KolProfile> = {
     "sourceUrl": "https://pump.fun/profile/9tRff7L6Mx3ZDNBoGPffdjD3c9JNzLc3nxzadYH4TnAp",
     "addedAt": "2026-11-15",
     "note": "@woozy2so is linked on this wallet's pump.fun profile. Also labeled by Kolscan."
+   }
+  ]
+ },
+ "xander": {
+  "handle": "xander",
+  "name": "xander",
+  "wallets": [
+   {
+    "address": "B3wagQZiZU2hKa5pUCj6rrdhWsX3Q6WfTTnki9PjwzMh",
+    "confidence": "tracker-label",
+    "sourceUrl": "https://kolscan.io/account/B3wagQZiZU2hKa5pUCj6rrdhWsX3Q6WfTTnki9PjwzMh",
+    "addedAt": "2026-11-15",
+    "note": "Labeled by Kolscan. Its pump.fun profile links a different X account (@xandereef)."
    }
   ]
  },
