@@ -4,7 +4,7 @@ import { coinHistory } from "./coinhistory.js";
 import { rpc } from "./solana.js";
 import { walletHistory, type RawTx, type TokenBal } from "./history.js";
 import { extractTrades } from "./receipt.js";
-import { kolProfile, CONFIRMED } from "./wallets.js";
+import { kolProfile, CONFIRMED, type KolProfile } from "./wallets.js";
 
 const WSOL = "So11111111111111111111111111111111111111112";
 const STABLES = new Set(["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"]);
@@ -120,8 +120,8 @@ export function activityFrom(txs: RawTx[], owner: string): Map<string, Omit<Coin
   return out;
 }
 
-export async function buildKolPage(handle: string) {
-  const profile = kolProfile(handle);
+export async function buildKolPage(handle: string, override?: KolProfile) {
+  const profile = override ?? kolProfile(handle);
   if (!profile) return null;
   // Proven wallets first; tracker labels / disputed wallets after.
   const wallets = profile.wallets

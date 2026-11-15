@@ -20,7 +20,7 @@ interface WalletData {
   address: string; confidence: Confidence; counted: boolean; sourceUrl: string; note?: string;
   holdings: Holding[]; activity: Activity[]; activityCovers: { txs: number; since: number | null };
 }
-interface PageData { handle: string; name?: string; wallets: WalletData[]; cached?: boolean }
+interface PageData { handle: string; name?: string; wallets: WalletData[]; cached?: boolean; unknown?: boolean; redirect?: string; wallet?: string }
 interface Row {
   signature: string; time: number; side: "buy" | "sell" | "transfer_in" | "transfer_out";
   tokenAmount: number; sol: number; usd: number; counterparty: string | null; balanceAfter: number;
@@ -42,6 +42,7 @@ const LABEL: Record<Confidence, { text: string; cls: string }> = {
   "public-attribution": { text: "Publicly tied", cls: "bg-sky-900 text-sky-300" },
   "tracker-label": { text: "Tracker label", cls: "bg-amber-950 text-amber-300" },
   "funding-link": { text: "Funding link only", cls: "bg-zinc-800 text-zinc-400" },
+  unlinked: { text: "Not a known KOL wallet", cls: "bg-zinc-800 text-zinc-400" },
 };
 
 /** How they got the coin, in one tag. */
@@ -172,7 +173,7 @@ function WalletSection({ w }: { w: WalletData }) {
           {LABEL[w.confidence].text} · proof
         </a>
       </div>
-      {!w.counted && <p className="mt-1 text-xs text-amber-300/80">Tracker label only: not confirmed by them, so it isn&apos;t used in receipts.</p>}
+      {!w.counted && w.confidence !== "unlinked" && <p className="mt-1 text-xs text-amber-300/80">Tracker label only: not confirmed by them, so it isn&apos;t used in receipts.</p>}
 
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
         <Stat label="Holdings value" value={usd(total)} sub="priced coins only" />
@@ -269,19 +270,35 @@ export default function KolPage({ handle }: { handle: string }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api<PageData>(`/api/kolpage?handle=${encodeURIComponent(handle)}`).then(setData).catch((e) => setError(e.message));
+    api<PageData>(`/api/kolpage?handle=${encodeURIComponent(handle)}`)
+      .then((d) => {
+        // A wallet that belongs to a KOL → open that KOL's page, remembering which wallet was searched.
+        if (d.redirect) window.location.replace(`/kol/${d.redirect}?w=${d.wallet}`);
+        else setData(d);
+      })
+      .catch((e) => setError(e.message));
   }, [handle]);
 
   const h = data?.handle ?? handle;
+  const searched = new URLSearchParams(window.location.search).get("w");
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">
       <a href="/" className="text-sm text-zinc-500 hover:underline">
         ← KOL <span className="text-red-500">Killer</span>
       </a>
       <h1 className="mt-2 text-2xl font-black">{data?.name ?? `@${handle}`}</h1>
-      <a className="text-sm text-zinc-400 hover:underline" href={`https://x.com/${h}`} target="_blank" rel="noreferrer">
-        @{h} on X
-      </a>
+      {data?.unknown ? (
+        <p className="text-sm text-zinc-400">This wallet isn&apos;t linked to any KOL we track. On-chain facts below.</p>
+      ) : (
+        <a className="text-sm text-zinc-400 hover:underline" href={`https://x.com/${h}`} target="_blank" rel="noreferrer">
+          @{h} on X
+        </a>
+      )}
+      {searched && data && !data.unknown && (
+        <p className="mt-2 rounded-lg bg-zinc-900 p-2 text-xs text-zinc-300">
+          Wallet <span className="font-mono">{searched.slice(0, 4)}…{searched.slice(-4)}</span> is on @{h}&apos;s map{data.wallets.find((w) => w.address === searched)?.counted ? " (proven)." : " (tracker label only, not proven)."}
+        </p>
+      )}
 
       {!data && !error && <p className="mt-6 text-sm text-zinc-400">Loading wallets, holdings and history… (up to ~30s)</p>}
       {error && <p className="mt-6 rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>}

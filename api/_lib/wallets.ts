@@ -14,7 +14,7 @@ import { IMPORTED_KOLS } from "../_data/kolwallets.js";
 //
 // A wrong wallet = a false receipt. When in doubt, use "funding-link" or leave it out.
 
-export type Confidence = "self-posted" | "public-attribution" | "linked-account" | "tracker-label" | "funding-link";
+export type Confidence = "self-posted" | "public-attribution" | "linked-account" | "tracker-label" | "funding-link" | "unlinked";
 
 export interface WalletLink {
   address: string;
@@ -120,6 +120,13 @@ export function kolProfile(handle: string): KolProfile | null {
   for (const w of imported?.wallets ?? []) byAddr.set(w.address, w);
   for (const w of manual?.wallets ?? []) byAddr.set(w.address, w);
   return { handle: key, name: manual?.name ?? imported?.name, wallets: [...byAddr.values()] };
+}
+
+/** Which KOL (if any) has this wallet on the map. */
+export function kolByWallet(address: string): string | null {
+  for (const src of [MANUAL_KOLS, IMPORTED_KOLS] as Record<string, KolProfile>[])
+    for (const [h, p] of Object.entries(src)) if (p.wallets.some((w) => w.address === address)) return h;
+  return null;
 }
 
 /** Only wallets confirmed as theirs. These are the only ones used in receipts. */

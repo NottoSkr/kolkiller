@@ -20,7 +20,7 @@ createRoot(document.getElementById("root")!).render(
         <WalletModalProvider>
           <SessionProvider>
             {window.location.pathname.startsWith("/kol/") ? (
-              <KolPage handle={decodeURIComponent(window.location.pathname.slice(5)).replace(/^@/, "").toLowerCase()} />
+              <KolPage handle={((s) => (s.length >= 32 ? s : s.toLowerCase()))(decodeURIComponent(window.location.pathname.slice(5)).replace(/^@/, ""))} />
             ) : (
               <App />
             )}

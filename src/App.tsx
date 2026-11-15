@@ -202,6 +202,11 @@ export default function App() {
           className="mt-2 flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
+            const raw = kolInput.trim().replace(/^@/, "");
+            if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(raw)) {
+              window.location.href = `/kol/${raw}`;
+              return;
+            }
             // Exact handle or nickname → that KOL; otherwise the top suggestion; otherwise what was typed.
             const h = suggestions[0] && (suggestions[0].h === q || suggestions[0].a?.includes(q) || suggestions.length === 1) ? suggestions[0].h : q;
             if (h) window.location.href = `/kol/${h}`;
@@ -209,7 +214,7 @@ export default function App() {
         >
           <input
             className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm outline-none focus:border-red-500"
-            placeholder="@handle"
+            placeholder="@handle or wallet address"
             value={kolInput}
             onChange={(e) => setKolInput(e.target.value)}
             autoCapitalize="off"

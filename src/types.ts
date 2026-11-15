@@ -28,7 +28,7 @@ export interface ReceiptStats {
   movedOutAfterPost: number;
 }
 
-export type Confidence = "self-posted" | "public-attribution" | "linked-account" | "tracker-label" | "funding-link";
+export type Confidence = "self-posted" | "public-attribution" | "linked-account" | "tracker-label" | "funding-link" | "unlinked";
 
 export interface WalletLink {
   address: string;
