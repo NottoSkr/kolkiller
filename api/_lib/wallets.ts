@@ -61,3 +61,15 @@ export function kolProfile(handle: string): KolProfile | null {
 /** Only wallets confirmed as theirs. These are the only ones used in receipts. */
 export const confirmedWallets = (handle: string): WalletLink[] =>
   (kolProfile(handle)?.wallets ?? []).filter((w) => CONFIRMED.includes(w.confidence));
+
+/** Every wallet on the map, with its KOL handle (for coin lookups). */
+export function allKolWallets(): { handle: string; name?: string; wallet: WalletLink }[] {
+  const handles = new Set([...Object.keys(IMPORTED_KOLS), ...Object.keys(MANUAL_KOLS)]);
+  const out: { handle: string; name?: string; wallet: WalletLink }[] = [];
+  for (const h of handles) {
+    const p = kolProfile(h);
+    if (!p) continue;
+    for (const w of p.wallets) if (w.confidence !== "funding-link") out.push({ handle: h, name: p.name, wallet: w });
+  }
+  return out;
+}

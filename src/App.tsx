@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import ReceiptCard from "./ReceiptCard";
 import AccountPanel from "./AccountPanel";
 import WalletMap from "./WalletMap";
+import CoinCard, { type CoinResult } from "./CoinCard";
 import { api, useSession } from "./session";
 import type { ReceiptResponse, WalletLink } from "./types";
 
@@ -14,6 +15,23 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const { token, refresh } = useSession();
   const [paywall, setPaywall] = useState(false);
+  const [mode, setMode] = useState<"receipt" | "coin">(params.get("coin") ? "coin" : "receipt");
+  const [coinCa, setCoinCa] = useState(params.get("coin") ?? "");
+  const [coin, setCoin] = useState<CoinResult | null>(null);
+
+  async function lookupCoin(c = coinCa) {
+    setLoading(true);
+    setError("");
+    setCoin(null);
+    try {
+      setCoin(await api<CoinResult>(`/api/coin?ca=${encodeURIComponent(c.trim())}`, { token }));
+      window.history.replaceState(null, "", `/?coin=${encodeURIComponent(c.trim())}`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
   const [kolInput, setKolInput] = useState("");
   const [kol, setKol] = useState<{ handle: string; name?: string; wallets: WalletLink[] } | null>(null);
   const [kolError, setKolError] = useState("");
@@ -53,7 +71,8 @@ export default function App() {
 
   // Shared link opened? Show it (free if the receipt already exists).
   useEffect(() => {
-    if (post && ca) lookup(post, ca);
+    if (params.get("coin")) lookupCoin(params.get("coin")!);
+    else if (post && ca) lookup(post, ca);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -68,8 +87,24 @@ export default function App() {
 
       {paywall && <AccountPanel />}
 
+      <div className="mt-6 flex gap-2">
+        {(["receipt", "coin"] as const).map((m) => (
+          <button
+            key={m}
+            onClick={() => {
+              setMode(m);
+              setError("");
+            }}
+            className={`flex-1 rounded-lg py-2 text-sm font-semibold ${mode === m ? "bg-zinc-100 text-zinc-900" : "bg-zinc-900 text-zinc-400"}`}
+          >
+            {m === "receipt" ? "🧾 KOL receipt" : "🔎 Coin lookup"}
+          </button>
+        ))}
+      </div>
+
+      {mode === "receipt" ? (
       <form
-        className="mt-6 space-y-3"
+        className="mt-4 space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
           lookup();
@@ -94,9 +129,31 @@ export default function App() {
           {loading ? "Pulling receipts…" : "Get receipt"}
         </button>
       </form>
+      ) : (
+        <form
+          className="mt-4 space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            lookupCoin();
+          }}
+        >
+          <input
+            className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 font-mono text-sm outline-none focus:border-red-500"
+            placeholder="Token contract address (CA)"
+            value={coinCa}
+            onChange={(e) => setCoinCa(e.target.value)}
+            autoCapitalize="off"
+            autoCorrect="off"
+          />
+          <button disabled={loading || !coinCa} className="w-full rounded-lg bg-red-600 py-3 font-bold disabled:opacity-40">
+            {loading ? "Checking creator, early buyers, KOLs… (up to ~30s)" : "Look up coin"}
+          </button>
+        </form>
+      )}
 
       {error && <p className="mt-4 rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>}
-      {data && <ReceiptCard data={data} />}
+      {mode === "receipt" && data && <ReceiptCard data={data} />}
+      {mode === "coin" && coin && <CoinCard data={coin} />}
 
       <section className="mt-10">
         <h2 className="text-sm font-bold text-zinc-300">Look up a KOL&apos;s wallets</h2>

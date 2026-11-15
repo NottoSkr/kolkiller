@@ -10,6 +10,7 @@ export interface TokenBal {
 }
 
 export interface RawTx {
+  slot?: number;
   blockTime: number | null;
   meta: {
     err: unknown;
@@ -32,6 +33,7 @@ export interface HistoryOpts {
   sort?: "asc" | "desc";
   limit?: number;
   maxPages?: number; // cost cap
+  tokenAccounts?: boolean; // include the address's token accounts (default true; off for mint addresses)
 }
 
 export async function walletHistory(address: string, o: HistoryOpts): Promise<RawTx[]> {
@@ -39,7 +41,8 @@ export async function walletHistory(address: string, o: HistoryOpts): Promise<Ra
   const out: RawTx[] = [];
   let paginationToken: string | null = null;
   for (let page = 0; page < (o.maxPages ?? 5); page++) {
-    const filters: Record<string, unknown> = { status: "succeeded", tokenAccounts: "balanceChanged" };
+    const filters: Record<string, unknown> = { status: "succeeded" };
+    if (o.tokenAccounts !== false) filters.tokenAccounts = "balanceChanged";
     const blockTime: Record<string, number> = {};
     if (o.gte != null) blockTime.gte = o.gte;
     if (o.lte != null) blockTime.lte = o.lte;
@@ -73,4 +76,19 @@ export async function oldestSignatures(address: string, limit: number): Promise<
     { transactionDetails: "signatures", sortOrder: "asc", limit, commitment: "confirmed" },
   ]);
   return r.data;
+}
+
+/** Cheap yes/no: has this wallet ever moved this token? (signatures only, 1 result) */
+export async function walletTouchedMint(address: string, mint: string): Promise<boolean> {
+  const r = await rpc<{ data: unknown[] }>("getTransactionsForAddress", [
+    address,
+    {
+      transactionDetails: "signatures",
+      sortOrder: "desc",
+      limit: 1,
+      commitment: "finalized",
+      filters: { status: "succeeded", tokenAccounts: "balanceChanged", tokenTransfer: { mint } },
+    },
+  ]);
+  return r.data.length > 0;
 }

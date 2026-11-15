@@ -1,6 +1,7 @@
 {
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
   "functions": {
-    "api/pay/submit.ts": { "maxDuration": 60 }
+    "api/pay/submit.ts": { "maxDuration": 60 },
+    "api/coin.ts": { "maxDuration": 60 }
   }
 }
