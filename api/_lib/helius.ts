@@ -26,6 +26,16 @@ export interface HeliusTx {
 const BASE = "https://mainnet.helius-rpc.com/v0/addresses";
 const MAX_PAGES = 5; // cost cap: at most 5 x 100 txs per address per lookup
 
+/** A wallet's oldest transactions (used for the trial's wallet-age check). */
+export async function getOldestTxs(address: string, limit: number): Promise<HeliusTx[]> {
+  const key = process.env.HELIUS_API_KEY;
+  if (!key) throw new Error("HELIUS_API_KEY is not set on the server");
+  const params = new URLSearchParams({ "api-key": key, "sort-order": "asc", limit: String(limit) });
+  const res = await fetch(`${BASE}/${address}/transactions?${params}`);
+  if (!res.ok) throw new Error(`Helius ${res.status}`);
+  return (await res.json()) as HeliusTx[];
+}
+
 export async function getTxsInWindow(address: string, fromSec: number, toSec: number): Promise<HeliusTx[]> {
   const key = process.env.HELIUS_API_KEY;
   if (!key) throw new Error("HELIUS_API_KEY is not set on the server");

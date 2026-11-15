@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import ReceiptCard from "./ReceiptCard";
+import AccountPanel from "./AccountPanel";
+import { api, useSession } from "./session";
 import type { ReceiptResponse } from "./types";
 
 export default function App() {
@@ -9,6 +11,7 @@ export default function App() {
   const [data, setData] = useState<ReceiptResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { token, refresh } = useSession();
 
   async function lookup(p = post, c = ca) {
     setLoading(true);
@@ -16,11 +19,10 @@ export default function App() {
     setData(null);
     try {
       const q = new URLSearchParams({ post: p.trim(), ca: c.trim() });
-      const res = await fetch(`/api/receipt?${q}`);
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Lookup failed");
+      const json = await api<ReceiptResponse>(`/api/receipt?${q}`, { token });
       setData(json);
       window.history.replaceState(null, "", `/?${q}`); // makes the receipt shareable
+      refresh(); // updates "lookups today"
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -28,7 +30,7 @@ export default function App() {
     }
   }
 
-  // Shared link opened? Run it automatically.
+  // Shared link opened? Show it (free if the receipt already exists).
   useEffect(() => {
     if (post && ca) lookup(post, ca);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -42,6 +44,8 @@ export default function App() {
       <p className="mt-1 text-sm text-zinc-400">
         Receipts on KOL calls. Did they buy before the post and sell into your buys? On-chain facts only.
       </p>
+
+      <AccountPanel />
 
       <form
         className="mt-6 space-y-3"
@@ -65,10 +69,7 @@ export default function App() {
           autoCapitalize="off"
           autoCorrect="off"
         />
-        <button
-          disabled={loading || !post || !ca}
-          className="w-full rounded-lg bg-red-600 py-3 font-bold disabled:opacity-40"
-        >
+        <button disabled={loading || !post || !ca} className="w-full rounded-lg bg-red-600 py-3 font-bold disabled:opacity-40">
           {loading ? "Pulling receipts…" : "Get receipt"}
         </button>
       </form>
