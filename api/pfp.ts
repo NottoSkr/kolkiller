@@ -1,14 +1,17 @@
-// GET /api/pfp?h=handle → redirects to the KOL's pump.fun profile picture.
-// Only from a pump.fun profile that links this X handle (or a wallet they posted themselves),
-// so we never show someone else's picture. Saved 12h. 404 when there isn't one.
+// GET /api/pfp?h=handle → redirects to the KOL's current X profile picture (via fxtwitter, free, no X API key).
+// Saved 6h. 404 when there isn't one (the app then shows their initial).
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { kolProfile, resolveHandle, CONFIRMED } from "./_lib/wallets.js";
+import { resolveHandle } from "./_lib/wallets.js";
 import { kv, k } from "./_lib/kv.js";
 
-async function pumpUser(wallet: string): Promise<{ profile_image?: string; x_username?: string | null } | null> {
+async function xAvatar(handle: string): Promise<string | null> {
   try {
-    const r = await fetch(`https://frontend-api-v3.pump.fun/users/${wallet}`, { headers: { accept: "application/json" } });
-    return r.ok ? await r.json() : null;
+    const r = await fetch(`https://api.fxtwitter.com/${handle}`, { headers: { accept: "application/json" } });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { user?: { avatar_url?: string } };
+    const u = j.user?.avatar_url;
+    // "_normal" is 48px; "_400x400" is the full-size picture.
+    return u ? u.replace("_normal.", "_400x400.") : null;
   } catch {
     return null;
   }
@@ -17,23 +20,11 @@ async function pumpUser(wallet: string): Promise<{ profile_image?: string; x_use
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const handle = resolveHandle(String(req.query.h ?? ""));
   if (!/^[a-z0-9_]{1,15}$/.test(handle)) return res.status(400).end();
-  const key = k("pfp1", handle);
+  const key = k("pfp2", handle);
   let url = await kv<string | null>("GET", key).catch(() => null);
   if (url == null) {
-    url = "none";
-    const wallets = (kolProfile(handle)?.wallets ?? [])
-      .filter((w) => CONFIRMED.includes(w.confidence))
-      .sort((a) => (a.confidence === "linked-account" ? -1 : 1))
-      .slice(0, 3);
-    for (const w of wallets) {
-      const u = await pumpUser(w.address);
-      const linked = u?.x_username?.toLowerCase() === handle;
-      if (u?.profile_image && (linked || w.confidence === "self-posted")) {
-        url = u.profile_image;
-        break;
-      }
-    }
-    await kv("SET", key, url, "EX", 43200).catch(() => {});
+    url = (await xAvatar(handle)) ?? "none";
+    await kv("SET", key, url, "EX", 21600).catch(() => {});
   }
   if (url === "none") {
     res.setHeader("Cache-Control", "public, s-maxage=3600");

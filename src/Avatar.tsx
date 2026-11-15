@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-/** KOL profile picture from their linked pump.fun profile; falls back to their initial. */
+/** KOL profile picture (their current X picture); falls back to their initial. */
 export function Avatar({ handle, name, size = 40 }: { handle: string; name?: string; size?: number }) {
   const [failed, setFailed] = useState(false);
   const letter = (name || handle || "?").replace(/[^A-Za-z0-9]/g, "").charAt(0).toUpperCase() || "?";
