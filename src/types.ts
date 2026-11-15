@@ -71,4 +71,5 @@ export interface ReceiptResponse {
   walletMap?: WalletLink[];
   trades: Trade[];
   stats: ReceiptStats | null;
+  coin?: { symbol: string; name: string };
 }

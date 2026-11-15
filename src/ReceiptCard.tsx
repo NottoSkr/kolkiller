@@ -95,8 +95,17 @@ export default function ReceiptCard({ data, onPickCoin }: { data: ReceiptRespons
     );
   }
 
-  const share = window.location.href;
-  const tweet = `On-chain receipt for @${post.handle}'s post 🧾`;
+  const share = `${window.location.origin}/r/${post.postId}-${data.ca}-${data.hours ?? 24}`;
+  const sym = data.coin?.symbol ? `$${data.coin.symbol}` : "the coin";
+  const facts = !stats
+    ? ""
+    : [
+        stats.boughtBeforePost && stats.firstBuyMinutesBeforePost != null ? `bought ${mins(stats.firstBuyMinutesBeforePost)} before the post` : stats.heldAtPost > 0 ? "already holding at post time" : "no buys before the post",
+        stats.soldAfterPost
+          ? `sold ${stats.pctOfHoldingsSold != null ? `${fmt(stats.pctOfHoldingsSold, 0)}%` : "some"}${stats.hoursToSellThatMuch != null ? ` within ${stats.hoursToSellThatMuch}h` : ""}`
+          : `no sells in ${data.hours ?? 24}h`,
+      ].join(", ");
+  const tweet = `🧾 @${post.handle} on ${sym}: ${facts}. On-chain receipt:`;
 
   return (
     <div className="receipt mt-6 rounded-xl p-4">
@@ -165,11 +174,11 @@ export default function ReceiptCard({ data, onPickCoin }: { data: ReceiptRespons
       </p>
 
       <div className="mt-4 flex gap-2">
-        <button className="flex-1 rounded-lg bg-zinc-800 py-2 text-sm font-semibold" onClick={() => navigator.clipboard.writeText(share)}>
+        <button className="flex-1 rounded-xl border-2 border-zinc-400 py-2 text-sm font-semibold" onClick={() => navigator.clipboard.writeText(share)}>
           Copy link
         </button>
         <a
-          className="flex-1 rounded-lg bg-zinc-100 py-2 text-center text-sm font-semibold text-zinc-900"
+          className="btn-sticker flex-1 py-2 text-center text-sm"
           href={`https://x.com/intent/post?text=${encodeURIComponent(tweet)}&url=${encodeURIComponent(share)}`}
           target="_blank"
           rel="noreferrer"

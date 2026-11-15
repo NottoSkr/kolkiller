@@ -17,7 +17,8 @@
     "bs58": "^6.0.0",
     "buffer": "^6.0.3",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "@vercel/og": ">=0.6.9 <1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",

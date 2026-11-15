@@ -75,10 +75,156 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
+interface ScoreRow {
+  id: string; postUrl: string; ca: string; symbol: string; postTime: number; hours: number; final: boolean;
+  heldAtPost: number; boughtBefore: boolean; minutesBefore: number | null; sold: boolean; pctSold: number | null; hoursToSell: number | null;
+}
+interface Score { receipts: number; heldAtPost: number; boughtBefore: number; soldAfter: number; soldWithin24h: number; rows: ScoreRow[] }
+
+const mm = (m: number) => (m >= 1440 ? `${fmt(m / 1440, 1)}d` : m >= 60 ? `${fmt(m / 60, 1)}h` : `${Math.round(m)}m`);
+
+/** Their record across every receipt run on KOL Killer. Facts only. */
+function Scorecard({ handle }: { handle: string }) {
+  const [d, setD] = useState<Score | null>(null);
+  useEffect(() => {
+    api<Score>(`/api/scorecard?handle=${encodeURIComponent(handle)}`).then(setD).catch(() => setD(null));
+  }, [handle]);
+  if (!d) return null;
+  const box = (n: number, label: string) => (
+    <div className="tag-sticker rounded-xl bg-sticker p-2 text-center text-ink">
+      <div className="font-display text-2xl leading-none">{n}</div>
+      <div className="mt-1 text-[11px] font-semibold leading-tight">{label}</div>
+    </div>
+  );
+  return (
+    <section className="mt-6">
+      <h2 className="font-display text-lg">Receipts</h2>
+      {d.receipts === 0 ? (
+        <p className="mt-1 text-sm text-zinc-400">
+          No receipts yet. Paste one of their X posts and a coin on the <a className="underline" href="/">home page</a> to start their record.
+        </p>
+      ) : (
+        <>
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            {box(d.receipts, "posts checked")}
+            {box(d.boughtBefore, "bought before posting")}
+            {box(d.soldAfter, "sold after posting")}
+            {box(d.soldWithin24h, "sold within 24h")}
+          </div>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {d.rows.slice(0, 20).map((r) => (
+              <li key={r.id}>
+                <a className="flex items-center gap-2 rounded-xl border-2 border-zinc-700 bg-zinc-900/80 p-2 hover:border-sticker" href={`/r/${r.id}`}>
+                  <CoinIcon mint={r.ca} label={r.symbol} size={26} />
+                  <span className="min-w-0 flex-1">
+                    <b>{r.symbol ? `$${r.symbol}` : short(r.ca)}</b> <span className="text-zinc-500">{when(r.postTime)}</span>
+                    <span className="block text-xs text-zinc-300">
+                      {r.boughtBefore && r.minutesBefore != null ? `Bought ${mm(r.minutesBefore)} before` : r.heldAtPost > 0 ? "Holding at post" : "No buy before"}
+                      {" · "}
+                      {r.sold ? `sold ${r.pctSold != null ? `${fmt(r.pctSold, 0)}%` : "some"}${r.hoursToSell != null ? ` in ${r.hoursToSell}h` : ""}` : `no sells in ${r.hours}h`}
+                      {!r.final && " · window still open"}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
+interface SenderInfo {
+  address: string;
+  kol: { handle: string; name: string; confidence: Confidence } | null;
+  isCreator: boolean;
+  firstSeen: number | null;
+  solBalance: number | null;
+  fundedBy: { wallet: string; sol: number; time: number | null; kol: SenderInfo["kol"]; isCreator: boolean } | null;
+  sentThisCoin: { recipients: number; tokens: number; complete: boolean; kols: { wallet: string; tokens: number; kol: NonNullable<SenderInfo["kol"]> }[] } | null;
+}
+
+const age = (t: number | null) => {
+  if (!t) return "unknown";
+  const d = (Date.now() / 1000 - t) / 86400;
+  return d < 1 ? `${Math.max(1, Math.round(d * 24))} hours old` : d < 60 ? `${Math.round(d)} days old` : `${fmt(d / 365, 1)} years old`;
+};
+
+function WhoTag({ w, kol, isCreator }: { w: string; kol: SenderInfo["kol"]; isCreator: boolean }) {
+  return (
+    <span>
+      <a className="font-mono underline" href={solscan("account", w)} target="_blank" rel="noreferrer">{short(w)}</a>
+      {isCreator && <b className="ml-1 text-purple-300">the coin&apos;s creator</b>}
+      {kol && (
+        <a className="ml-1 font-semibold underline" href={`/kol/${kol.handle}`}>
+          @{kol.handle}
+          {kol.confidence === "tracker-label" ? " (tracker label)" : ""}
+        </a>
+      )}
+    </span>
+  );
+}
+
+/** Tapped a free transfer: who sent it, who funded them, who else they sent this coin to. */
+function SenderPanel({ address, mint, onClose }: { address: string; mint: string; onClose: () => void }) {
+  const [d, setD] = useState<SenderInfo | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    setD(null);
+    setErr("");
+    api<SenderInfo>(`/api/sender?address=${address}&mint=${mint}`).then(setD).catch((e) => setErr(e.message));
+  }, [address, mint]);
+  return (
+    <div className="rounded-lg border-2 border-zinc-300 bg-zinc-950 p-3 text-xs">
+      <div className="flex items-center justify-between">
+        <b className="text-sm">Sender {short(address)}</b>
+        <button className="text-zinc-500 underline" onClick={onClose}>Close</button>
+      </div>
+      {err && <p className="mt-2 text-red-300">{err}</p>}
+      {!d && !err && <p className="mt-2 text-zinc-500">Checking this wallet…</p>}
+      {d && (
+        <ul className="mt-2 space-y-1.5">
+          <li>Who: <WhoTag w={d.address} kol={d.kol} isCreator={d.isCreator} />{!d.kol && !d.isCreator && <span className="text-zinc-500"> not a KOL or the creator</span>}</li>
+          <li>Wallet age: {age(d.firstSeen)}{d.solBalance != null && ` · holds ${fmt(d.solBalance, 2)} SOL now`}</li>
+          <li>
+            First funded by:{" "}
+            {d.fundedBy ? (
+              <>
+                <WhoTag w={d.fundedBy.wallet} kol={d.fundedBy.kol} isCreator={d.fundedBy.isCreator} /> · {fmt(d.fundedBy.sol, 3)} SOL{d.fundedBy.time ? ` on ${when(d.fundedBy.time)}` : ""}
+              </>
+            ) : (
+              <span className="text-zinc-500">not found in its first 25 transactions</span>
+            )}
+          </li>
+          {d.sentThisCoin && (
+            <li>
+              Sent this coin to <b>{d.sentThisCoin.recipients}</b> wallet{d.sentThisCoin.recipients === 1 ? "" : "s"}
+              {!d.sentThisCoin.complete && " (latest 200 transactions)"}
+              {d.sentThisCoin.kols.length > 0 && (
+                <>
+                  , including {d.sentThisCoin.kols.length} on the KOL map:{" "}
+                  {d.sentThisCoin.kols.map((x) => (
+                    <a key={x.wallet} className="mr-1 font-semibold underline" href={`/kol/${x.kol.handle}`}>
+                      @{x.kol.handle}{x.kol.confidence === "tracker-label" ? "*" : ""} ({big(x.tokens)})
+                    </a>
+                  ))}
+                </>
+              )}
+            </li>
+          )}
+          {d.sentThisCoin?.kols.some((x) => x.kol.confidence === "tracker-label") && <li className="text-zinc-500">* tracker label, not proven</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** Expanded coin: summary + every transaction. */
 function CoinDetail({ wallet, h }: { wallet: string; h: Holding }) {
   const [data, setData] = useState<FullHistory | null>(null);
   const [error, setError] = useState("");
+  const [sender, setSender] = useState<string | null>(null);
   useEffect(() => {
     api<FullHistory>(`/api/kolcoin?wallet=${wallet}&mint=${h.mint}`).then(setData).catch((e) => setError(e.message));
   }, [wallet, h.mint]);
@@ -99,19 +245,21 @@ function CoinDetail({ wallet, h }: { wallet: string; h: Holding }) {
 
       {s.freeFrom.length > 0 && (
         <div className="text-xs text-zinc-400">
-          Free tokens came from:{" "}
+          Free tokens came from (tap one to see who it is):{" "}
           {s.freeFrom.map((f) => (
             <span key={f.wallet} className="mr-2">
               {f.wallet === "unknown" ? "unknown" : (
-                <a className="font-mono underline" href={solscan("account", f.wallet)} target="_blank" rel="noreferrer">
+                <button className="font-mono font-semibold underline" onClick={() => setSender(f.wallet)}>
                   {short(f.wallet)}
-                </a>
+                </button>
               )}
               {f.isCreator && <b className="text-purple-300"> (the coin&apos;s creator)</b>} · {big(f.tokens)}
             </span>
           ))}
         </div>
       )}
+
+      {sender && <SenderPanel address={sender} mint={h.mint} onClose={() => setSender(null)} />}
 
       <div className="max-h-80 overflow-y-auto rounded-lg border border-zinc-800">
         <table className="w-full text-left text-xs">
@@ -134,7 +282,11 @@ function CoinDetail({ wallet, h }: { wallet: string; h: Holding }) {
                 </td>
                 <td className={`p-2 font-semibold ${SIDE[r.side].cls}`}>
                   {SIDE[r.side].text}
-                  {r.counterparty && <span className="ml-1 font-mono font-normal text-zinc-500">{r.side === "transfer_in" ? "from" : "to"} {short(r.counterparty)}</span>}
+                  {r.counterparty && (
+                    <button className="ml-1 font-mono font-normal text-zinc-500 underline" onClick={() => setSender(r.counterparty)}>
+                      {r.side === "transfer_in" ? "from" : "to"} {short(r.counterparty)}
+                    </button>
+                  )}
                 </td>
                 <td className="p-2 text-right">{big(r.tokenAmount)}</td>
                 <td className="p-2 text-right">{r.sol > 0.0005 ? `${fmt(r.sol, 3)}` : r.usd > 0.05 ? `$${fmt(r.usd)}` : "–"}</td>
@@ -308,6 +460,7 @@ export default function KolPage({ handle }: { handle: string }) {
 
       {!data && !error && <p className="mt-6 text-sm text-zinc-400">Loading wallets, holdings and history… (up to ~30s)</p>}
       {error && <p className="mt-6 rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>}
+      {!data?.unknown && <Scorecard handle={h} />}
       {data && data.wallets.length === 0 && (
         <p className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-sm text-zinc-300">
           No wallet proven for @{h} yet. We only add a wallet when they posted it themselves or linked it to their X account. Rumored wallets aren&apos;t shown.

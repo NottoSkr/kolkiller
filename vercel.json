@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/r/:id",
+      "destination": "/api/share?id=:id"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
@@ -17,6 +21,9 @@
     },
     "api/kolcoin.ts": {
       "maxDuration": 60
+    },
+    "api/og.ts": {
+      "maxDuration": 30
     }
   }
 }

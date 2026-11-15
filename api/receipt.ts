@@ -4,7 +4,8 @@
 // New lookups need a signed-in wallet with an active trial or paid plan.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { parsePostLink } from "./_lib/xpost.js";
-import { confirmedWallets, kolProfile } from "./_lib/wallets.js";
+import { confirmedWallets, kolProfile, resolveHandle } from "./_lib/wallets.js";
+import { rowFrom, saveRow } from "./_lib/scorecard.js";
 import { walletHistory } from "./_lib/history.js";
 import { activityFrom, assetInfo } from "./_lib/kolpage.js";
 import { balanceAfter, computeStats, extractTrades } from "./_lib/receipt.js";
@@ -107,12 +108,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const trades = extractTrades(perWallet.flatMap(([h]) => h), ca, addrs);
     const heldAtPost = perWallet.reduce((s, [, last], i) => s + (last[0] ? balanceAfter(last[0], ca, new Set([addrs[i]])) : 0), 0);
     const stats = computeStats(trades, postSec, heldAtPost);
+    const info = (await assetInfo([ca]).catch(() => new Map())).get(ca);
+    const coin = { symbol: info?.symbol ?? "", name: info?.name ?? "" };
 
     const receipt = {
       post, ca, hours, lookbackDays: LOOKBACK_DAYS, status: "ok",
       wallets: wallets.map(({ address, confidence, sourceUrl }) => ({ address, confidence, sourceUrl })),
       walletMap,
-      trades, stats,
+      trades, stats, coin,
       generatedAt: Date.now(),
     };
 
@@ -121,7 +124,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     try {
       if (windowClosed) await kv("SET", receiptKey, JSON.stringify(receipt));
       else await kv("SET", receiptKey, JSON.stringify(receipt), "EX", 600);
-      if (windowClosed) await kv("SADD", k("kol", post.handle), receiptKey); // feeds the public scorecard later
+      // Every receipt feeds the KOL's public scorecard (updated again once the window closes).
+      await saveRow(resolveHandle(post.handle), rowFrom({ post, ca, hours, stats, coin }, windowClosed));
     } catch {
       /* database not connected yet: receipt still returned, just not saved */
     }
