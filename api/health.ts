@@ -1,6 +1,7 @@
 // GET /api/health → is each data connection working? (never returns keys)
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { ethConfigured, ethRpc } from "./_lib/eth.js";
+import { kv, k } from "./_lib/kv.js";
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
@@ -12,5 +13,13 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       eth = { ok: false, error: (e as Error).message.replace(/[A-Za-z0-9_-]{20,}/g, "***") };
     }
   }
-  return res.status(200).json({ solana: Boolean(process.env.HELIUS_API_KEY), eth });
+  let storage = false;
+  try {
+    const t = String(Date.now());
+    await kv("SET", k("health", "ping"), t, "EX", 60);
+    storage = (await kv<string | null>("GET", k("health", "ping"))) === t;
+  } catch {
+    storage = false;
+  }
+  return res.status(200).json({ storage, solana: Boolean(process.env.HELIUS_API_KEY), eth });
 }
