@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { Transaction } from "@solana/web3.js";
+import { buildPayment, type PaymentQuote } from "./payment";
 import type { AccountInfo, Pricing } from "./types";
 
 const STORE = "kk_session";
@@ -22,7 +22,6 @@ function save(v: { token: string; wallet: string } | null) {
 }
 
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
-const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 export async function api<T>(path: string, opts: { method?: string; body?: unknown; token?: string | null } = {}): Promise<T> {
   const res = await fetch(path, {
@@ -126,9 +125,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const pay = () =>
     run("Waiting for wallet…", async () => {
-      if (!signTransaction) throw new Error("This wallet can't sign transactions.");
-      const { tx } = await api<{ tx: string }>("/api/pay/build", { method: "POST", token });
-      const signed = await signTransaction(Transaction.from(fromB64(tx)));
+      if (!signTransaction || !publicKey) throw new Error("This wallet can't sign transactions.");
+      const quote = await api<PaymentQuote>("/api/pay/build", { method: "POST", token });
+      const signed = await signTransaction(buildPayment(publicKey, quote));
       setBusy("Confirming payment…");
       const r = await api<{ paidUntil?: number; pending?: boolean; signature: string }>("/api/pay/submit", {
         method: "POST",

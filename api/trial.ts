@@ -1,9 +1,8 @@
 // Start the free 3-day trial. Wallet must be old enough, active enough, and hold a little SOL.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { requireWallet, sendError, UserError } from "./_lib/http.js";
 import { getAccount, startTrial, TRIAL_MIN_SOL, TRIAL_MIN_TXS, TRIAL_MIN_WALLET_AGE_DAYS } from "./_lib/access.js";
-import { rpc, toPubkey } from "./_lib/solana.js";
+import { solBalance } from "./_lib/solana.js";
 import { getOldestTxs } from "./_lib/helius.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -13,8 +12,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const acc = await getAccount(wallet);
     if (acc.trialUsed) throw new UserError("This wallet already used its free trial.");
 
-    const [lamports, oldest] = await Promise.all([rpc().getBalance(toPubkey(wallet)), getOldestTxs(wallet, TRIAL_MIN_TXS)]);
-    const sol = lamports / LAMPORTS_PER_SOL;
+    const [sol, oldest] = await Promise.all([solBalance(wallet), getOldestTxs(wallet, TRIAL_MIN_TXS)]);
     const ageDays = oldest.length ? (Date.now() / 1000 - oldest[0].timestamp) / 86400 : 0;
 
     const problems: string[] = [];

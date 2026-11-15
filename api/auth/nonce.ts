@@ -3,13 +3,12 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { randomBytes } from "node:crypto";
 import { kv, k } from "../_lib/kv.js";
 import { sendError, UserError } from "../_lib/http.js";
-import { toPubkey } from "../_lib/solana.js";
+import { assertAddress } from "../_lib/solana.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const wallet = String(req.query.wallet ?? "").trim();
-    toPubkey(wallet);
-    if (!wallet) throw new UserError("Missing wallet.");
+    assertAddress(wallet);
     const code = randomBytes(16).toString("hex");
     const message = [
       "KOL Killer sign-in",
