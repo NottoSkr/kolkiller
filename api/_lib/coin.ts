@@ -139,12 +139,12 @@ export async function analyzeCoin(mint: string) {
 
   // KOL wallets: which ones ever touched this token (cheap check), then their full trades.
   const kolWallets = allKolWallets();
-  const touched = await mapLimit(kolWallets, 8, (k) =>
+  const touched = await mapLimit(kolWallets, 5, (k) =>
     holders.map.has(k.wallet.address) ? Promise.resolve(true) : walletTouchedMint(k.wallet.address, mint).catch(() => false),
   );
   const kolHits = kolWallets.filter((_, i) => touched[i]);
   const kolByWallet = new Map(kolWallets.map((k) => [k.wallet.address, k.handle]));
-  const kols: KolPosition[] = await mapLimit(kolHits, 6, async (k) => {
+  const kols: KolPosition[] = await mapLimit(kolHits, 3, async (k) => {
     let historyError: string | undefined;
     const txs = await walletHistory(k.wallet.address, { mint, sort: "desc", maxPages: 2 }).catch((e: Error) => {
       historyError = e.message;

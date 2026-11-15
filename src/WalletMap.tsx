@@ -49,6 +49,25 @@ export default function WalletMap({ handle, wallets, name }: { handle: string; w
             {w.linkedTo && <> · linked to {short(w.linkedTo)}</>}
             {w.note && <> · {w.note}</>}
           </div>
+          {w.holdings && w.holdings.length > 0 && (
+            <div className="mt-2">
+              <div className="text-zinc-400">Holding now (biggest share of supply first):</div>
+              <ul className="mt-1 space-y-0.5">
+                {w.holdings.map((h) => (
+                  <li key={h.mint} className="flex justify-between gap-2">
+                    <a className="truncate hover:underline" href={`https://solscan.io/token/${h.mint}`} target="_blank" rel="noreferrer">
+                      {h.symbol ? `$${h.symbol}` : `${h.mint.slice(0, 4)}…${h.mint.slice(-4)}`}
+                    </a>
+                    <span className={(h.pctOfSupply ?? 0) >= 10 ? "font-bold text-red-300" : "text-zinc-300"}>
+                      {h.pctOfSupply != null ? `${h.pctOfSupply < 0.01 ? "<0.01" : h.pctOfSupply.toFixed(2)}% of supply` : "–"}
+                      {h.valueUsd != null && h.valueUsd >= 1 && <span className="text-zinc-500"> · ${Math.round(h.valueUsd).toLocaleString()}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {w.holdings && w.holdings.length === 0 && <div className="mt-2 text-zinc-500">No notable token holdings right now.</div>}
         </li>
       ))}
     </ul>

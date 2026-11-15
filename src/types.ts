@@ -37,6 +37,7 @@ export interface WalletLink {
   addedAt?: string;
   note?: string;
   linkedTo?: string;
+  holdings?: { mint: string; symbol: string | null; name: string | null; amount: number; pctOfSupply: number | null; valueUsd: number | null }[];
 }
 
 export interface AccountInfo {

@@ -12,14 +12,27 @@ export const PRICE_BASE_UNITS = BigInt(PRICE_USDC * 10 ** USDC_DECIMALS);
 export async function rpc<T>(method: string, params: unknown[] | Record<string, unknown>): Promise<T> {
   const key = process.env.HELIUS_API_KEY;
   if (!key) throw new Error("HELIUS_API_KEY is not set on the server");
-  const res = await fetch(`https://mainnet.helius-rpc.com/?api-key=${key}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
-  const json = (await res.json()) as { result?: T; error?: { message: string } };
-  if (json.error) throw new UserError(`Solana: ${json.error.message}`, 502);
-  return json.result as T;
+  // Retry on Helius rate limits (429) with backoff: 0.4s, 0.8s, 1.6s, 3.2s.
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`https://mainnet.helius-rpc.com/?api-key=${key}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    });
+    if ((res.status === 429 || res.status >= 500) && attempt < 4) {
+      await new Promise((ok) => setTimeout(ok, 400 * 2 ** attempt));
+      continue;
+    }
+    const text = await res.text();
+    let json: { result?: T; error?: { message: string } };
+    try {
+      json = JSON.parse(text);
+    } catch {
+      throw new UserError(`Helius ${res.status}: ${text.slice(0, 80)}`, 502);
+    }
+    if (json.error) throw new UserError(`Solana: ${json.error.message}`, 502);
+    return json.result as T;
+  }
 }
 
 export function paymentWallet(): string {
