@@ -38,6 +38,8 @@ async function holdingsOf(owner: string): Promise<Holding[]> {
   });
   return r.items
     .filter((a) => a.token_info?.balance && a.id !== WSOL && !STABLES.has(a.id))
+    // Skip NFTs: whole-number tokens with a total supply of 1 (one-of-one collectibles, not coins).
+    .filter((a) => !((a.token_info!.decimals ?? 0) === 0 && (a.token_info!.supply ?? 0) <= 1))
     .map((a) => {
       const d = a.token_info!.decimals ?? 0;
       const amount = (a.token_info!.balance ?? 0) / 10 ** d;
@@ -121,7 +123,10 @@ export function activityFrom(txs: RawTx[], owner: string): Map<string, Omit<Coin
 export async function buildKolPage(handle: string) {
   const profile = kolProfile(handle);
   if (!profile) return null;
-  const wallets = profile.wallets.filter((w) => w.confidence !== "funding-link");
+  // Proven wallets first; tracker labels / disputed wallets after.
+  const wallets = profile.wallets
+    .filter((w) => w.confidence !== "funding-link")
+    .sort((a, b) => Number(CONFIRMED.includes(b.confidence)) - Number(CONFIRMED.includes(a.confidence)));
 
   const perWallet = await Promise.all(
     wallets.map(async (w) => {
