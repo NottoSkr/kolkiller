@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "./session";
 import type { Confidence } from "./types";
+import { Avatar } from "./Avatar";
 
 interface Summary {
   bought: number; boughtSol: number; boughtUsd: number; sold: number; soldSol: number; soldUsd: number;
@@ -286,7 +287,10 @@ export default function KolPage({ handle }: { handle: string }) {
       <a href="/" className="text-sm text-zinc-500 hover:underline">
         ← KOL <span className="text-red-500">Killer</span>
       </a>
-      <h1 className="mt-2 text-2xl font-black">{data?.name ?? `@${handle}`}</h1>
+      <div className="mt-2 flex items-center gap-3">
+        {!data?.unknown && <Avatar handle={h} name={data?.name} size={56} />}
+        <h1 className="text-2xl font-black">{data?.name ?? `@${handle}`}</h1>
+      </div>
       {data?.unknown ? (
         <p className="text-sm text-zinc-400">This wallet isn&apos;t linked to any KOL we track. On-chain facts below.</p>
       ) : (

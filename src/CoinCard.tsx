@@ -1,3 +1,4 @@
+import { Avatar } from "./Avatar";
 import type { ReactNode } from "react";
 import type { Confidence } from "./types";
 
@@ -177,7 +178,8 @@ export default function CoinCard({ data }: { data: CoinResult }) {
             {data.kols.map((k) => (
               <li key={k.wallet} className="rounded-lg border border-zinc-800 p-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <a className="font-semibold hover:underline" href={`/kol/${k.handle}`}>
+                  <a className="inline-flex items-center gap-2 font-semibold hover:underline" href={`/kol/${k.handle}`}>
+                    <Avatar handle={k.handle} name={k.name} size={22} />
                     {k.name ?? k.handle} <span className="text-zinc-500">@{k.handle}</span>
                   </a>
                   <span className={`rounded px-2 py-0.5 ${k.counted ? "bg-emerald-900 text-emerald-300" : "bg-amber-950 text-amber-300"}`}>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import ReceiptCard from "./ReceiptCard";
 import AccountPanel from "./AccountPanel";
 import WalletMap from "./WalletMap";
+import { Avatar } from "./Avatar";
 import CoinCard, { type CoinResult } from "./CoinCard";
 import { api, useSession } from "./session";
 import type { ReceiptResponse, WalletLink } from "./types";
@@ -235,8 +236,11 @@ export default function App() {
                 }}
                 className="flex w-full items-center justify-between bg-zinc-900 px-3 py-2 text-left text-sm hover:bg-zinc-800"
               >
-                <span>
-                  {k.n} <span className="text-zinc-500">@{k.h}</span>
+                <span className="flex items-center gap-2">
+                  <Avatar handle={k.h} name={k.n} size={24} />
+                  <span>
+                    {k.n} <span className="text-zinc-500">@{k.h}</span>
+                  </span>
                 </span>
                 <span className={`text-xs ${k.proven ? "text-emerald-300" : "text-amber-300"}`}>{k.proven ? "proven" : "tracker label"}</span>
               </button>
