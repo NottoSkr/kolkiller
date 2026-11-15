@@ -222,7 +222,7 @@ export default function App() {
             autoCapitalize="off"
             autoCorrect="off"
           />
-          <button disabled={!kolInput.trim()} className="rounded-lg bg-zinc-800 px-4 text-sm font-semibold disabled:opacity-40">
+          <button disabled={!kolInput.trim()} className="btn-sticker px-4 text-sm">
             Show
           </button>
         </form>
