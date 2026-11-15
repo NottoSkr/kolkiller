@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { api } from "./session";
 import type { Confidence } from "./types";
 
-interface Holding { mint: string; symbol: string; name: string; amount: number; pctOfSupply: number | null; usdValue: number | null }
+interface Holding {
+  mint: string; symbol: string; name: string; amount: number; pctOfSupply: number | null; usdValue: number | null;
+  how?: { bought: number; boughtSol: number; receivedFree: number; firstTx: string | null };
+}
 interface Activity {
   mint: string; symbol: string; name: string; buys: number; sells: number; transfersIn: number; transfersOut: number;
   tokensBought: number; tokensSold: number; solSpent: number; solReceived: number; usdSpent: number; usdReceived: number;
@@ -71,18 +74,39 @@ export default function KolPage({ handle }: { handle: string }) {
           </p>
 
           <h3 className="mt-4 font-bold text-zinc-300">Holding now</h3>
+          <p className="text-xs text-zinc-500">
+            Big holdings (5%+ of supply) show whether they were bought or received free. Famous wallets often get sent tokens they never asked for.
+          </p>
           {w.holdings.length === 0 ? (
             <p className="text-zinc-500">No tokens.</p>
           ) : (
             <ul className="mt-1 space-y-1 text-xs">
               {w.holdings.slice(0, 25).map((h) => (
-                <li key={h.mint} className="flex justify-between gap-2">
-                  <a className="hover:underline" href={`/?coin=${h.mint}`}>
-                    {coinName(h)}
-                  </a>
-                  <span className={`text-right ${h.pctOfSupply != null && h.pctOfSupply >= 5 ? "font-bold text-red-300" : "text-zinc-400"}`}>
-                    {fmt(h.amount, 0)} · {pct(h.pctOfSupply)} of supply{h.usdValue != null && ` · $${fmt(h.usdValue, 0)}`}
-                  </span>
+                <li key={h.mint}>
+                  <div className="flex justify-between gap-2">
+                    <a className="hover:underline" href={`/?coin=${h.mint}`}>
+                      {coinName(h)}
+                    </a>
+                    <span className={`text-right ${h.pctOfSupply != null && h.pctOfSupply >= 5 ? "font-bold text-red-300" : "text-zinc-400"}`}>
+                      {fmt(h.amount, 0)} · {pct(h.pctOfSupply)} of supply{h.usdValue != null && ` · $${fmt(h.usdValue, 0)}`}
+                    </span>
+                  </div>
+                  {h.how && (
+                    <div className="text-right text-zinc-500">
+                      {h.how.bought > 0 && <>bought {fmt(h.how.bought, 0)} for {fmt(h.how.boughtSol, 2)} SOL</>}
+                      {h.how.bought > 0 && h.how.receivedFree > 0 && " · "}
+                      {h.how.receivedFree > 0 && <span className="text-amber-300">received {fmt(h.how.receivedFree, 0)} free by transfer</span>}
+                      {h.how.bought === 0 && h.how.receivedFree === 0 && "how it arrived: not found in recent history"}
+                      {h.how.firstTx && (
+                        <>
+                          {" · "}
+                          <a className="underline" href={`https://solscan.io/tx/${h.how.firstTx}`} target="_blank" rel="noreferrer">
+                            proof
+                          </a>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

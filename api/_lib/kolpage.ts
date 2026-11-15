@@ -1,6 +1,7 @@
 // KOL page: for each wallet on a KOL's map, current holdings (with % of supply) and recent trades grouped by coin.
 import { rpc } from "./solana.js";
 import { walletHistory, type RawTx, type TokenBal } from "./history.js";
+import { extractTrades } from "./receipt.js";
 import { kolProfile, CONFIRMED } from "./wallets.js";
 
 const WSOL = "So11111111111111111111111111111111111111112";
@@ -14,7 +15,10 @@ interface DasAsset {
   token_info?: { balance?: number; supply?: number; decimals?: number; price_info?: { total_price?: number; price_per_token?: number } };
 }
 
-export interface Holding { mint: string; symbol: string; name: string; amount: number; pctOfSupply: number | null; usdValue: number | null }
+export interface Holding {
+  mint: string; symbol: string; name: string; amount: number; pctOfSupply: number | null; usdValue: number | null;
+  how?: { bought: number; boughtSol: number; receivedFree: number; firstTx: string | null }; // checked for big holdings
+}
 export interface CoinActivity {
   mint: string; symbol: string; name: string;
   buys: number; sells: number; transfersIn: number; transfersOut: number;
@@ -123,6 +127,20 @@ export async function buildKolPage(handle: string) {
         holdingsOf(w.address).catch(() => [] as Holding[]),
         walletHistory(w.address, { sort: "desc", limit: 100, maxPages: 2 }).catch(() => [] as RawTx[]),
       ]);
+      // How were the big holdings (>=5% of supply) acquired? Bought, or received free by transfer.
+      const big = holdings.filter((h) => (h.pctOfSupply ?? 0) >= 5).slice(0, 12);
+      await Promise.all(
+        big.map(async (h) => {
+          const mtx = await walletHistory(w.address, { mint: h.mint, sort: "desc", maxPages: 1 }).catch(() => [] as RawTx[]);
+          const t = extractTrades(mtx, h.mint, [w.address]);
+          h.how = {
+            bought: t.filter((x) => x.side === "buy").reduce((a, x) => a + x.tokenAmount, 0),
+            boughtSol: t.filter((x) => x.side === "buy").reduce((a, x) => a + x.sol, 0),
+            receivedFree: t.filter((x) => x.side === "transfer_in").reduce((a, x) => a + x.tokenAmount, 0),
+            firstTx: t[0]?.signature ?? null,
+          };
+        }),
+      );
       return { w, holdings, activity: activityFrom(txs, w.address), txCount: txs.length, oldest: txs.at(-1)?.blockTime ?? null };
     }),
   );
@@ -150,7 +168,8 @@ export async function buildKolPage(handle: string) {
             pctOfSupplyBought: i?.supply ? (a.tokensBought / i.supply) * 100 : null,
           };
         })
-        .sort((a, b) => b.lastTime - a.lastTime),
+        // Real trades first; coins only received by transfer (often unsolicited airdrops) last.
+        .sort((a, b) => Number(b.buys + b.sells > 0) - Number(a.buys + a.sells > 0) || b.lastTime - a.lastTime),
       activityCovers: { txs: txCount, since: oldest },
     })),
     generatedAt: Date.now(),
