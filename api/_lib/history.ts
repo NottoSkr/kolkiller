@@ -52,7 +52,7 @@ export async function walletHistory(address: string, o: HistoryOpts): Promise<Ra
         transactionDetails: "full",
         encoding: "jsonParsed",
         maxSupportedTransactionVersion: 0,
-        commitment: "confirmed",
+        commitment: o.mint ? "finalized" : "confirmed", // Helius requires finalized for the token filter
         sortOrder: o.sort ?? "asc",
         limit,
         filters,
