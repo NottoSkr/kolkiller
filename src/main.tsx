@@ -5,6 +5,7 @@ import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
 import "@solana/wallet-adapter-react-ui/styles.css";
 import App from "./App";
+import KolPage from "./KolPage";
 import { SessionProvider } from "./session";
 import "./index.css";
 
@@ -18,7 +19,11 @@ createRoot(document.getElementById("root")!).render(
       <WalletProvider wallets={[]} autoConnect>
         <WalletModalProvider>
           <SessionProvider>
-            <App />
+            {window.location.pathname.startsWith("/kol/") ? (
+              <KolPage handle={decodeURIComponent(window.location.pathname.slice(5)).replace(/^@/, "").toLowerCase()} />
+            ) : (
+              <App />
+            )}
           </SessionProvider>
         </WalletModalProvider>
       </WalletProvider>

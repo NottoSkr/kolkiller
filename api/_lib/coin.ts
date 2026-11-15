@@ -195,6 +195,37 @@ export async function analyzeCoin(mint: string) {
     .sort((a, b) => b.tokensBought - a.tokensBought)
     .slice(0, 30);
 
+  // Airdrops: tokens the creator sent to other wallets with no payment (provable insider link).
+  const airdrops: { to: string; tokens: number; pctOfSupply: number; holdingNow: number; tx: string; time: number | null; kol: string | null }[] = [];
+  if (creator) {
+    const ctxs = await walletHistory(creator, { mint, sort: "asc", maxPages: 2 }).catch(() => []);
+    for (const t of ctxs) {
+      if (!t.meta || t.meta.err) continue;
+      const pre = new Map((t.meta.preTokenBalances ?? []).map((b) => [b.accountIndex, b]));
+      const post = new Map((t.meta.postTokenBalances ?? []).map((b) => [b.accountIndex, b]));
+      const delta = new Map<string, number>();
+      for (const idx of new Set([...pre.keys(), ...post.keys()])) {
+        const p = pre.get(idx), q = post.get(idx);
+        const b = (q ?? p)!;
+        if (b.mint !== mint || !b.owner) continue;
+        delta.set(b.owner, (delta.get(b.owner) ?? 0) + (q ? amt(q) : 0) - (p ? amt(p) : 0));
+      }
+      const creatorOut = -(delta.get(creator) ?? 0);
+      if (creatorOut <= 0) continue;
+      // Only plain sends: the creator's SOL didn't go up (not a sale) and the recipient isn't a signer.
+      const keys = t.transaction.message.accountKeys;
+      const ci = keys.map(keyOf).indexOf(creator);
+      const creatorSol = ci >= 0 ? (t.meta.postBalances[ci] ?? 0) - (t.meta.preBalances[ci] ?? 0) + (keyOf(keys[0]) === creator ? t.meta.fee : 0) : 0;
+      if (creatorSol > 0.001e9) continue;
+      const signers = new Set(keys.filter(isSigner).map(keyOf));
+      for (const [owner, d] of delta) {
+        if (owner === creator || d <= 0 || signers.has(owner)) continue;
+        airdrops.push({ to: owner, tokens: d, pctOfSupply: pct(d), holdingNow: holders.map.get(owner) ?? 0, tx: t.transaction.signatures[0], time: t.blockTime, kol: kolByWallet.get(owner) ?? null });
+      }
+    }
+    airdrops.sort((a, b) => b.tokens - a.tokens);
+  }
+
   // Creator: what they bought at launch and hold now.
   let creatorBought = 0;
   if (created && creator) creatorBought = Math.max(0, signerDeltas(created, mint).get(creator)?.tok ?? 0);
@@ -231,6 +262,8 @@ export async function analyzeCoin(mint: string) {
     insiders: earlyBuyers.filter((b) => b.insiderProofTx).length,
     kols: kols.sort((a, b) => Number(b.counted) - Number(a.counted) || b.holdingNow - a.holdingNow),
     kolWalletsChecked: kolWallets.length,
+    kolCheckNote: "Proven KOL wallets are checked for any past trade. Tracker-labeled wallets are only found if they still hold.",
+    airdrops,
     flow: {
       windowMinutes: flowCoversFullHour ? 60 : Math.round((now - oldest) / 60),
       buySol, sellSol, netSol: buySol - sellSol, buyUsd, sellUsd,

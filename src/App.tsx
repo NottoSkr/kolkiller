@@ -137,7 +137,7 @@ export default function App() {
         />
         <input
           className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 font-mono text-sm outline-none focus:border-red-500"
-          placeholder="Token contract address (CA)"
+          placeholder="CA of the token they called in that post"
           value={ca}
           onChange={(e) => setCa(e.target.value)}
           autoCapitalize="off"
@@ -179,7 +179,8 @@ export default function App() {
           className="mt-2 flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            lookupKol();
+            const h = kolInput.trim().replace(/^@/, "");
+            if (h) window.location.href = `/kol/${h}`;
           }}
         >
           <input
@@ -201,8 +202,7 @@ export default function App() {
                 key={k.h}
                 type="button"
                 onClick={() => {
-                  setKolInput("@" + k.h);
-                  lookupKol(k.h);
+                  window.location.href = `/kol/${k.h}`;
                 }}
                 className="flex w-full items-center justify-between bg-zinc-900 px-3 py-2 text-left text-sm hover:bg-zinc-800"
               >

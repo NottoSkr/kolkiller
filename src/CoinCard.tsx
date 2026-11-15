@@ -20,6 +20,8 @@ export interface CoinResult {
     bought: Quote | null; sold: Quote | null; receivedByTransfer: number; sentByTransfer: number; firstBuyTime: number | null; holdingNow: number; pctOfSupplyNow: number;
   }[];
   kolWalletsChecked: number;
+  kolCheckNote?: string;
+  airdrops?: { to: string; tokens: number; pctOfSupply: number; holdingNow: number; tx: string; time: number | null; kol: string | null }[];
   flow: { windowMinutes: number; buySol: number; sellSol: number; netSol: number; buyUsd: number; sellUsd: number; buyers: number; sellers: number; txs: number };
   holders: { count: number; complete: boolean };
   cached?: boolean;
@@ -141,7 +143,33 @@ export default function CoinCard({ data }: { data: CoinResult }) {
         )}
       </Section>
 
+      <Section title={`Airdrops from creator · ${data.airdrops?.length ?? 0}`}>
+        {!data.airdrops?.length ? (
+          <p className="text-zinc-500">The creator didn&apos;t send this token to any wallets for free.</p>
+        ) : (
+          <>
+            <p className="mb-1 font-semibold text-red-300">
+              Creator sent {pct(data.airdrops.reduce((s, a) => s + a.pctOfSupply, 0))} of supply to {data.airdrops.length} wallet
+              {data.airdrops.length > 1 ? "s" : ""} for free (insider, proof linked).
+            </p>
+            <ul className="space-y-1 text-xs">
+              {data.airdrops.slice(0, 20).map((a) => (
+                <li key={a.tx + a.to} className="flex flex-wrap items-center gap-x-2">
+                  <W a={a.to} />
+                  {a.kol && <span className="text-amber-300">@{a.kol}</span>}
+                  <a className="rounded bg-red-950 px-1 text-red-300 underline" href={tx(a.tx)} target="_blank" rel="noreferrer">
+                    got {pct(a.pctOfSupply)} from creator
+                  </a>
+                  <span className="text-zinc-400">holds {fmt(a.holdingNow, 0)} now</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Section>
+
       <Section title={`KOLs · ${data.kols.length} of ${data.kolWalletsChecked} tracked wallets touched this coin`}>
+        {data.kolCheckNote && <p className="mb-1 text-xs text-zinc-500">{data.kolCheckNote}</p>}
         {data.kols.length === 0 ? (
           <p className="text-zinc-500">No tracked KOL wallets traded this coin.</p>
         ) : (
@@ -149,9 +177,9 @@ export default function CoinCard({ data }: { data: CoinResult }) {
             {data.kols.map((k) => (
               <li key={k.wallet} className="rounded-lg border border-zinc-800 p-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">
+                  <a className="font-semibold hover:underline" href={`/kol/${k.handle}`}>
                     {k.name ?? k.handle} <span className="text-zinc-500">@{k.handle}</span>
-                  </span>
+                  </a>
                   <span className={`rounded px-2 py-0.5 ${k.counted ? "bg-emerald-900 text-emerald-300" : "bg-amber-950 text-amber-300"}`}>
                     {k.counted ? "Linked by them" : "Tracker label"}
                   </span>
