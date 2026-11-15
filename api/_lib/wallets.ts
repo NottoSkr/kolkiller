@@ -33,15 +33,26 @@ export interface KolProfile {
 
 /** Hand-added KOLs and wallets. These are merged on top of the imported list (data/ → api/_data/). */
 export const MANUAL_KOLS: Record<string, KolProfile> = {
-  // example:
-  // somekol: {
-  //   handle: "somekol",
-  //   wallets: [
-  //     { address: "WALLET", confidence: "self-posted", sourceUrl: "https://x.com/somekol/status/123", addedAt: "2026-11-15" },
-  //     { address: "OTHER", confidence: "funding-link", linkedTo: "WALLET",
-  //       sourceUrl: "https://solscan.io/tx/SIG", addedAt: "2026-11-15", note: "Sent 5 SOL to WALLET" },
-  //   ],
-  // },
+  blknoiz06: {
+    handle: "blknoiz06",
+    name: "Ansem",
+    wallets: [
+      {
+        address: "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52",
+        confidence: "linked-account",
+        sourceUrl: "https://pump.fun/profile/GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52",
+        addedAt: "2026-11-15",
+        note: "@blknoiz06 is linked on this wallet's pump.fun profile (ansemconzimp).",
+      },
+      {
+        address: "AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm",
+        confidence: "tracker-label",
+        sourceUrl: "https://ourcryptotalk.com/news/ansem-wallet-denial-ansem-token-frenzy",
+        addedAt: "2026-11-15",
+        note: "DISPUTED: trackers labeled this wallet as Ansem's for years; he publicly denied it on X on June 16, 2026. Not counted.",
+      },
+    ],
+  },
 };
 
 export const CONFIRMED: Confidence[] = ["self-posted", "public-attribution", "linked-account"];
