@@ -4,14 +4,15 @@
 // New lookups need a signed-in wallet with an active trial or paid plan.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { parsePostLink } from "./_lib/xpost.js";
-import { walletsFor } from "./_lib/wallets.js";
-import { getTxsInWindow } from "./_lib/helius.js";
-import { extractTrades, computeStats, followerEntry } from "./_lib/receipt.js";
+import { confirmedWallets, kolProfile } from "./_lib/wallets.js";
+import { walletHistory } from "./_lib/history.js";
+import { balanceAfter, computeStats, extractTrades } from "./_lib/receipt.js";
 import { kv, k } from "./_lib/kv.js";
 import { sendError, sessionWallet, UserError } from "./_lib/http.js";
 import { getAccount, paywallOn, useLookup } from "./_lib/access.js";
 
 const SOLANA_ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const LOOKBACK_DAYS = 30; // how far back to look for buys before the post
 
 // Per-IP burst limit (per server instance), on top of per-wallet daily limits.
 const hits = new Map<string, { n: number; reset: number }>();
@@ -37,14 +38,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!post) throw new UserError("That doesn't look like an X post link (x.com/handle/status/123...).");
     if (!SOLANA_ADDR.test(ca)) throw new UserError("That doesn't look like a Solana token address.");
 
-    // Free: no verified wallets means nothing to look up.
-    const wallets = walletsFor(post.handle);
+    // Free: no confirmed wallets means nothing to look up.
+    const wallets = confirmedWallets(post.handle);
+    const walletMap = kolProfile(post.handle)?.wallets ?? [];
     if (wallets.length === 0) {
-      return res.status(200).json({ post, ca, status: "no_verified_wallets", wallets: [], trades: [], stats: null });
+      return res.status(200).json({ post, ca, status: "no_verified_wallets", wallets: [], walletMap, trades: [], stats: null });
     }
 
     // Free: already-generated receipt.
-    const receiptKey = k("receipt", post.postId, ca, String(hours));
+    const receiptKey = k("receipt", "v2", post.postId, ca, String(hours));
     const saved = await kv<string | null>("GET", receiptKey).catch(() => null);
     if (saved) return res.status(200).json({ ...JSON.parse(saved), cached: true });
 
@@ -58,23 +60,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const postSec = Math.floor(post.postTimeMs / 1000);
-    const from = postSec - hours * 3600;
     const to = Math.min(postSec + hours * 3600, Math.floor(Date.now() / 1000));
     const addrs = wallets.map((w) => w.address);
 
-    // All fetches in parallel; math happens in code after.
-    const [walletTxs, mintTxs] = await Promise.all([
-      Promise.all(addrs.map((a) => getTxsInWindow(a, from, to))),
-      getTxsInWindow(ca, postSec, Math.min(postSec + 3600, to)).catch(() => []),
-    ]);
-    const trades = extractTrades(walletTxs.flat(), ca, addrs);
-    const stats = computeStats(trades, postSec);
-    const followers = followerEntry(mintTxs, ca, addrs, postSec);
+    // Per wallet, in parallel: (a) every trade in this token from 30 days before the post to the end
+    // of the window; (b) the last transaction in this token before the post, for exact holdings at post time.
+    const perWallet = await Promise.all(
+      addrs.map((a) =>
+        Promise.all([
+          walletHistory(a, { gte: postSec - LOOKBACK_DAYS * 86400, lte: to, mint: ca, sort: "asc", maxPages: 5 }),
+          walletHistory(a, { lte: postSec - 1, mint: ca, sort: "desc", limit: 1, maxPages: 1 }),
+        ]),
+      ),
+    );
+    const trades = extractTrades(perWallet.flatMap(([h]) => h), ca, addrs);
+    const heldAtPost = perWallet.reduce((s, [, last], i) => s + (last[0] ? balanceAfter(last[0], ca, new Set([addrs[i]])) : 0), 0);
+    const stats = computeStats(trades, postSec, heldAtPost);
 
     const receipt = {
-      post, ca, hours, status: "ok",
-      wallets: wallets.map(({ address, source, sourceUrl }) => ({ address, source, sourceUrl })),
-      trades, stats, followers,
+      post, ca, hours, lookbackDays: LOOKBACK_DAYS, status: "ok",
+      wallets: wallets.map(({ address, confidence, sourceUrl }) => ({ address, confidence, sourceUrl })),
+      walletMap,
+      trades, stats,
       generatedAt: Date.now(),
     };
 

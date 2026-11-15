@@ -1,29 +1,45 @@
-// VERIFIED KOL wallets only.
-// Rule: a wallet goes here ONLY if the KOL posted it themselves, or it's publicly and
-// clearly attributed to them. A wrong wallet = a false receipt. Every entry needs a source.
+// KOL wallet-link map. Every link needs a public proof URL.
 //
-// Key = X handle, lowercase, no @.
+// Confidence levels:
+//  - "self-posted":        the KOL posted this wallet themselves (strongest)
+//  - "public-attribution": clearly and publicly tied to them (e.g. their own site, a widely-cited on-chain ID)
+//  - "funding-link":       only connected because it funded / was funded by a confirmed wallet.
+//                          Shown on the map, NEVER called "their wallet", NEVER counted in receipts.
+//
+// A wrong wallet = a false receipt. When in doubt, use "funding-link" or leave it out.
+
+export type Confidence = "self-posted" | "public-attribution" | "funding-link";
 
 export interface WalletLink {
   address: string;
-  source: "self-posted" | "public-attribution";
-  sourceUrl: string; // link to the post/page that proves the wallet belongs to them
+  confidence: Confidence;
+  sourceUrl: string; // the proof
   addedAt: string; // YYYY-MM-DD
   note?: string;
+  linkedTo?: string; // for funding-link: the confirmed wallet it's connected to
 }
 
-export const VERIFIED_WALLETS: Record<string, WalletLink[]> = {
+export interface KolProfile {
+  handle: string; // X handle, lowercase, no @
+  wallets: WalletLink[];
+}
+
+export const KOLS: Record<string, KolProfile> = {
   // example:
-  // somekol: [
-  //   {
-  //     address: "WALLET_ADDRESS_HERE",
-  //     source: "self-posted",
-  //     sourceUrl: "https://x.com/somekol/status/123...",
-  //     addedAt: "2026-11-15",
-  //   },
-  // ],
+  // somekol: {
+  //   handle: "somekol",
+  //   wallets: [
+  //     { address: "WALLET", confidence: "self-posted", sourceUrl: "https://x.com/somekol/status/123", addedAt: "2026-11-15" },
+  //     { address: "OTHER", confidence: "funding-link", linkedTo: "WALLET",
+  //       sourceUrl: "https://solscan.io/tx/SIG", addedAt: "2026-11-15", note: "Sent 5 SOL to WALLET" },
+  //   ],
+  // },
 };
 
-export function walletsFor(handle: string): WalletLink[] {
-  return VERIFIED_WALLETS[handle.toLowerCase()] ?? [];
-}
+export const CONFIRMED: Confidence[] = ["self-posted", "public-attribution"];
+
+export const kolProfile = (handle: string): KolProfile | null => KOLS[handle.toLowerCase()] ?? null;
+
+/** Only wallets confirmed as theirs. These are the only ones used in receipts. */
+export const confirmedWallets = (handle: string): WalletLink[] =>
+  (kolProfile(handle)?.wallets ?? []).filter((w) => CONFIRMED.includes(w.confidence));

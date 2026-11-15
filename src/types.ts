@@ -1,25 +1,42 @@
+export type Side = "buy" | "sell" | "transfer_in" | "transfer_out";
+
 export interface Trade {
   signature: string;
   time: number;
-  wallet: string;
-  side: "buy" | "sell";
+  side: Side;
   tokenAmount: number;
-  solAmount: number;
+  sol: number;
+  usd: number;
+}
+
+export interface Quote {
+  tokens: number;
+  sol: number;
+  usd: number;
 }
 
 export interface ReceiptStats {
+  heldAtPost: number;
   boughtBeforePost: boolean;
   firstBuyMinutesBeforePost: number | null;
-  tokensBoughtBeforePost: number;
-  solSpentBeforePost: number;
-  avgEntrySolPerToken: number | null;
+  entry: Quote | null;
   soldAfterPost: boolean;
   firstSellMinutesAfterPost: number | null;
-  tokensSoldAfterPost: number;
-  solReceivedAfterPost: number;
-  avgExitSolPerToken: number | null;
-  pctOfPrePostBagSold: number | null;
+  exit: Quote | null;
+  pctOfHoldingsSold: number | null;
   hoursToSellThatMuch: number | null;
+  movedOutAfterPost: number;
+}
+
+export type Confidence = "self-posted" | "public-attribution" | "funding-link";
+
+export interface WalletLink {
+  address: string;
+  confidence: Confidence;
+  sourceUrl: string;
+  addedAt?: string;
+  note?: string;
+  linkedTo?: string;
 }
 
 export interface AccountInfo {
@@ -47,8 +64,9 @@ export interface ReceiptResponse {
   post: { handle: string; postId: string; postTimeMs: number };
   ca: string;
   hours?: number;
-  wallets: { address: string; source: string; sourceUrl: string }[];
+  lookbackDays?: number;
+  wallets: WalletLink[];
+  walletMap?: WalletLink[];
   trades: Trade[];
   stats: ReceiptStats | null;
-  followers?: { buyers: number; avgEntrySolPerToken: number | null };
 }

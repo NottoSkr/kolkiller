@@ -1,6 +1,6 @@
 # KOL Killer
 
-Receipts on Solana KOL calls. Paste an X post link + token CA and see if the KOL bought before the post and sold into their followers' buys. Facts only: trades and timestamps, no accusations.
+Receipts on Solana KOL calls. Paste an X post link + token CA and see what the KOL's confirmed wallets did before and after the post. Facts only: trades and timestamps, no accusations.
 
 ## Stack
 Vite + React + TypeScript + Tailwind (v4), Vercel serverless functions in `api/`.

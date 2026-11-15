@@ -3,7 +3,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { requireWallet, sendError, UserError } from "./_lib/http.js";
 import { getAccount, paywallOn, startTrial, TRIAL_MIN_SOL, TRIAL_MIN_TXS, TRIAL_MIN_WALLET_AGE_DAYS } from "./_lib/access.js";
 import { solBalance } from "./_lib/solana.js";
-import { getOldestTxs } from "./_lib/helius.js";
+import { oldestSignatures } from "./_lib/history.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -13,8 +13,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const acc = await getAccount(wallet);
     if (acc.trialUsed) throw new UserError("This wallet already used its free trial.");
 
-    const [sol, oldest] = await Promise.all([solBalance(wallet), getOldestTxs(wallet, TRIAL_MIN_TXS)]);
-    const ageDays = oldest.length ? (Date.now() / 1000 - oldest[0].timestamp) / 86400 : 0;
+    const [sol, oldest] = await Promise.all([solBalance(wallet), oldestSignatures(wallet, TRIAL_MIN_TXS)]);
+    const ageDays = oldest[0]?.blockTime ? (Date.now() / 1000 - oldest[0].blockTime) / 86400 : 0;
 
     const problems: string[] = [];
     if (ageDays < TRIAL_MIN_WALLET_AGE_DAYS) problems.push(`wallet must be at least ${TRIAL_MIN_WALLET_AGE_DAYS} days old`);

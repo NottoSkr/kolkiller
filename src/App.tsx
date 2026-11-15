@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import ReceiptCard from "./ReceiptCard";
 import AccountPanel from "./AccountPanel";
+import WalletMap from "./WalletMap";
 import { api, useSession } from "./session";
-import type { ReceiptResponse } from "./types";
+import type { ReceiptResponse, WalletLink } from "./types";
 
 export default function App() {
   const params = new URLSearchParams(window.location.search);
@@ -13,6 +14,19 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const { token, refresh } = useSession();
   const [paywall, setPaywall] = useState(false);
+  const [kolInput, setKolInput] = useState("");
+  const [kol, setKol] = useState<{ handle: string; wallets: WalletLink[] } | null>(null);
+  const [kolError, setKolError] = useState("");
+
+  async function lookupKol() {
+    setKolError("");
+    setKol(null);
+    try {
+      setKol(await api(`/api/kol?handle=${encodeURIComponent(kolInput.trim())}`));
+    } catch (e) {
+      setKolError((e as Error).message);
+    }
+  }
 
   useEffect(() => {
     api<{ paywall: boolean }>("/api/config")
@@ -49,7 +63,7 @@ export default function App() {
         KOL <span className="text-red-500">Killer</span>
       </h1>
       <p className="mt-1 text-sm text-zinc-400">
-        Receipts on KOL calls. Did they buy before the post and sell into your buys? On-chain facts only.
+        See what a KOL&apos;s confirmed wallets did before and after their post. On-chain facts only.
       </p>
 
       {paywall && <AccountPanel />}
@@ -83,6 +97,35 @@ export default function App() {
 
       {error && <p className="mt-4 rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>}
       {data && <ReceiptCard data={data} />}
+
+      <section className="mt-10">
+        <h2 className="text-sm font-bold text-zinc-300">Look up a KOL&apos;s wallets</h2>
+        <form
+          className="mt-2 flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            lookupKol();
+          }}
+        >
+          <input
+            className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm outline-none focus:border-red-500"
+            placeholder="@handle"
+            value={kolInput}
+            onChange={(e) => setKolInput(e.target.value)}
+            autoCapitalize="off"
+            autoCorrect="off"
+          />
+          <button disabled={!kolInput.trim()} className="rounded-lg bg-zinc-800 px-4 text-sm font-semibold disabled:opacity-40">
+            Show
+          </button>
+        </form>
+        {kolError && <p className="mt-2 text-sm text-red-300">{kolError}</p>}
+        {kol && (
+          <div className="mt-3">
+            <WalletMap handle={kol.handle} wallets={kol.wallets} />
+          </div>
+        )}
+      </section>
 
       <p className="mt-10 text-center text-xs text-zinc-600">
         Wallets are only matched when publicly verified. Data shows trades and timestamps, not intent.
