@@ -61,7 +61,8 @@ export interface Pricing {
 }
 
 export interface ReceiptResponse {
-  status: "ok" | "no_verified_wallets";
+  status: "ok" | "no_verified_wallets" | "pick_token";
+  coins?: { mint: string; symbol: string; name: string; buysBefore: number; sellsAfter: number; trades: number; firstTime: number }[];
   post: { handle: string; postId: string; postTimeMs: number };
   ca: string;
   hours?: number;

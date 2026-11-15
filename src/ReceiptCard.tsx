@@ -38,7 +38,7 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function ReceiptCard({ data }: { data: ReceiptResponse }) {
+export default function ReceiptCard({ data, onPickCoin }: { data: ReceiptResponse; onPickCoin?: (mint: string) => void }) {
   const { post, stats } = data;
   const postTime = new Date(post.postTimeMs).toLocaleString();
   const map = data.walletMap ?? [];
@@ -55,6 +55,39 @@ export default function ReceiptCard({ data }: { data: ReceiptResponse }) {
           <div className="mt-3">
             <WalletMap handle={post.handle} wallets={map} />
           </div>
+        )}
+      </div>
+    );
+  }
+
+  if (data.status === "pick_token") {
+    const coins = data.coins ?? [];
+    return (
+      <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm">
+        <p className="font-semibold">Coins @{post.handle}&apos;s confirmed wallets traded around this post</p>
+        <p className="mt-1 text-xs text-zinc-500">From 6h before the post ({postTime}) to {data.hours}h after. Pick one for the full receipt.</p>
+        {coins.length === 0 ? (
+          <p className="mt-3 text-zinc-400">No buys or sells found in that window.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {coins.map((c) => (
+              <li key={c.mint}>
+                <button
+                  onClick={() => onPickCoin?.(c.mint)}
+                  className="flex w-full items-center justify-between rounded-lg border border-zinc-800 px-3 py-2 text-left hover:bg-zinc-800"
+                >
+                  <span>
+                    <b>{c.symbol || short(c.mint)}</b> <span className="text-zinc-500">{c.name}</span>
+                  </span>
+                  <span className="text-xs text-zinc-400">
+                    {c.buysBefore > 0 && <span className="text-green-400">{c.buysBefore} buy{c.buysBefore > 1 ? "s" : ""} before · </span>}
+                    {c.sellsAfter > 0 && <span className="text-red-400">{c.sellsAfter} sell{c.sellsAfter > 1 ? "s" : ""} after · </span>}
+                    {c.trades} trades
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     );

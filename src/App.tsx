@@ -75,6 +75,13 @@ export default function App() {
     setError("");
     setData(null);
     try {
+      if (!p.trim() && c.trim()) {
+        // Only a CA? That's a coin lookup.
+        setMode("coin");
+        setCoinCa(c.trim());
+        setLoading(false);
+        return lookupCoin(c.trim());
+      }
       const q = new URLSearchParams({ post: p.trim(), ca: c.trim() });
       const json = await api<ReceiptResponse>(`/api/receipt?${q}`, { token });
       setData(json);
@@ -137,13 +144,13 @@ export default function App() {
         />
         <input
           className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 font-mono text-sm outline-none focus:border-red-500"
-          placeholder="CA of the token they called in that post"
+          placeholder="Token CA (optional: leave blank to see every coin they traded around the post)"
           value={ca}
           onChange={(e) => setCa(e.target.value)}
           autoCapitalize="off"
           autoCorrect="off"
         />
-        <button disabled={loading || !post || !ca} className="w-full rounded-lg bg-red-600 py-3 font-bold disabled:opacity-40">
+        <button disabled={loading || (!post && !ca)} className="w-full rounded-lg bg-red-600 py-3 font-bold disabled:opacity-40">
           {loading ? "Pulling receipts…" : "Get receipt"}
         </button>
       </form>
@@ -170,7 +177,15 @@ export default function App() {
       )}
 
       {error && <p className="mt-4 rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>}
-      {mode === "receipt" && data && <ReceiptCard data={data} />}
+      {mode === "receipt" && data && (
+        <ReceiptCard
+          data={data}
+          onPickCoin={(mint) => {
+            setCa(mint);
+            lookup(post, mint);
+          }}
+        />
+      )}
       {mode === "coin" && coin && <CoinCard data={coin} />}
 
       <section className="mt-10">

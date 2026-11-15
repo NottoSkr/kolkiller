@@ -6,6 +6,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { parsePostLink } from "./_lib/xpost.js";
 import { confirmedWallets, kolProfile } from "./_lib/wallets.js";
 import { walletHistory } from "./_lib/history.js";
+import { activityFrom, assetInfo } from "./_lib/kolpage.js";
 import { balanceAfter, computeStats, extractTrades } from "./_lib/receipt.js";
 import { kv, k } from "./_lib/kv.js";
 import { sendError, sessionWallet, UserError } from "./_lib/http.js";
@@ -36,13 +37,43 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const ca = String(req.query.ca ?? "").trim();
     const hours = Math.min(72, Math.max(1, Number(req.query.hours) || 24));
     if (!post) throw new UserError("That doesn't look like an X post link (x.com/handle/status/123...).");
-    if (!SOLANA_ADDR.test(ca)) throw new UserError("That doesn't look like a Solana token address.");
+    if (ca && !SOLANA_ADDR.test(ca)) throw new UserError("That doesn't look like a Solana token address.");
 
     // Free: no confirmed wallets means nothing to look up.
     const wallets = confirmedWallets(post.handle);
     const walletMap = kolProfile(post.handle)?.wallets ?? [];
     if (wallets.length === 0) {
       return res.status(200).json({ post, ca, status: "no_verified_wallets", wallets: [], walletMap, trades: [], stats: null });
+    }
+
+    // No CA given: list every coin their confirmed wallets traded from 6h before the post to the end of the window.
+    if (!ca) {
+      const postSec = Math.floor(post.postTimeMs / 1000);
+      const to = Math.min(postSec + hours * 3600, Math.floor(Date.now() / 1000));
+      const perWallet = await Promise.all(
+        wallets.map((w) => walletHistory(w.address, { gte: postSec - 6 * 3600, lte: to, sort: "asc", maxPages: 3 }).catch(() => [])),
+      );
+      const coins = new Map<string, { mint: string; buysBefore: number; sellsAfter: number; trades: number; firstTime: number }>();
+      perWallet.forEach((txs, i) => {
+        for (const tx of txs) {
+          const t = tx.blockTime ?? 0;
+          for (const a of activityFrom([tx], wallets[i].address).values()) {
+            if (a.buys + a.sells === 0) continue; // ignore free transfers (airdrop spam)
+            const c = coins.get(a.mint) ?? { mint: a.mint, buysBefore: 0, sellsAfter: 0, trades: 0, firstTime: t };
+            if (a.buys && t < postSec) c.buysBefore += a.buys;
+            if (a.sells && t >= postSec) c.sellsAfter += a.sells;
+            c.trades += a.buys + a.sells;
+            c.firstTime = Math.min(c.firstTime, t);
+            coins.set(a.mint, c);
+          }
+        }
+      });
+      const list = [...coins.values()].sort((a, b) => b.buysBefore - a.buysBefore || b.trades - a.trades).slice(0, 15);
+      const info = await assetInfo(list.map((c) => c.mint)).catch(() => new Map());
+      return res.status(200).json({
+        post, ca: "", hours, status: "pick_token", wallets: [], walletMap, trades: [], stats: null,
+        coins: list.map((c) => ({ ...c, symbol: info.get(c.mint)?.symbol ?? "", name: info.get(c.mint)?.name ?? "" })),
+      });
     }
 
     // Free: already-generated receipt.

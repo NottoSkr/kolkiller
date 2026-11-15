@@ -53,7 +53,7 @@ async function holdingsOf(owner: string): Promise<Holding[]> {
 }
 
 /** Token supply + names for many mints in one call (DAS getAssetBatch). */
-async function assetInfo(mints: string[]): Promise<Map<string, { symbol: string; name: string; supply: number | null }>> {
+export async function assetInfo(mints: string[]): Promise<Map<string, { symbol: string; name: string; supply: number | null }>> {
   const out = new Map<string, { symbol: string; name: string; supply: number | null }>();
   for (let i = 0; i < mints.length; i += 1000) {
     const r = await rpc<(DasAsset | null)[]>("getAssetBatch", { ids: mints.slice(i, i + 1000) }).catch(() => []);
@@ -71,7 +71,7 @@ async function assetInfo(mints: string[]): Promise<Map<string, { symbol: string;
 }
 
 /** Per-coin trades for one wallet from its recent transactions. */
-function activityFrom(txs: RawTx[], owner: string): Map<string, Omit<CoinActivity, "symbol" | "name" | "pctOfSupplyBought">> {
+export function activityFrom(txs: RawTx[], owner: string): Map<string, Omit<CoinActivity, "symbol" | "name" | "pctOfSupplyBought">> {
   const out = new Map<string, Omit<CoinActivity, "symbol" | "name" | "pctOfSupplyBought">>();
   for (const tx of txs) {
     if (!tx.meta || tx.meta.err || !tx.blockTime) continue;
