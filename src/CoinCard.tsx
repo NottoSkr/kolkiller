@@ -17,7 +17,7 @@ export interface CoinResult {
   insiders: number;
   kols: {
     handle: string; name?: string; wallet: string; confidence: Confidence; counted: boolean;
-    bought: Quote | null; sold: Quote | null; firstBuyTime: number | null; holdingNow: number; pctOfSupplyNow: number;
+    bought: Quote | null; sold: Quote | null; receivedByTransfer: number; sentByTransfer: number; firstBuyTime: number | null; holdingNow: number; pctOfSupplyNow: number;
   }[];
   kolWalletsChecked: number;
   flow: { windowMinutes: number; buySol: number; sellSol: number; netSol: number; buyUsd: number; sellUsd: number; buyers: number; sellers: number; txs: number };
@@ -158,6 +158,8 @@ export default function CoinCard({ data }: { data: CoinResult }) {
                 </div>
                 <div className="mt-1 text-zinc-400">
                   Bought {money(k.bought)} · Sold {money(k.sold)} · Holds {fmt(k.holdingNow, 0)} ({pct(k.pctOfSupplyNow)})
+                  {k.receivedByTransfer > 0 && <> · got {fmt(k.receivedByTransfer, 0)} by transfer</>}
+                  {k.sentByTransfer > 0 && <> · sent out {fmt(k.sentByTransfer, 0)}</>}
                   {k.firstBuyTime && <> · first buy {new Date(k.firstBuyTime * 1000).toLocaleString()}</>}
                 </div>
                 <div className="mt-0.5">

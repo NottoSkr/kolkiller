@@ -112,6 +112,10 @@ export interface KolPosition {
   counted: boolean; // confirmed (not just a tracker label)
   bought: Quote | null;
   sold: Quote | null;
+  receivedByTransfer: number;
+  sentByTransfer: number;
+  txCount: number;
+  historyError?: string;
   firstBuyTime: number | null;
   holdingNow: number;
   pctOfSupplyNow: number;
@@ -141,9 +145,13 @@ export async function analyzeCoin(mint: string) {
   const kolHits = kolWallets.filter((_, i) => touched[i]);
   const kolByWallet = new Map(kolWallets.map((k) => [k.wallet.address, k.handle]));
   const kols: KolPosition[] = await mapLimit(kolHits, 6, async (k) => {
-    const txs = await walletHistory(k.wallet.address, { mint, sort: "asc", maxPages: 2 }).catch(() => []);
+    let historyError: string | undefined;
+    const txs = await walletHistory(k.wallet.address, { mint, sort: "desc", maxPages: 2 }).catch((e: Error) => {
+      historyError = e.message;
+      return [];
+    });
     const trades = extractTrades(txs, mint, [k.wallet.address]);
-    const sum = (side: "buy" | "sell") => {
+    const sum = (side: "buy" | "sell" | "transfer_in" | "transfer_out") => {
       const xs = trades.filter((t) => t.side === side);
       return xs.length ? xs.reduce((q, t) => ({ tokens: q.tokens + t.tokenAmount, sol: q.sol + t.sol, usd: q.usd + t.usd }), { tokens: 0, sol: 0, usd: 0 }) : null;
     };
@@ -152,6 +160,8 @@ export async function analyzeCoin(mint: string) {
       handle: k.handle, name: k.name, wallet: k.wallet.address, confidence: k.wallet.confidence,
       counted: CONFIRMED.includes(k.wallet.confidence),
       bought: sum("buy"), sold: sum("sell"),
+      receivedByTransfer: sum("transfer_in")?.tokens ?? 0, sentByTransfer: sum("transfer_out")?.tokens ?? 0,
+      txCount: txs.length, historyError,
       firstBuyTime: trades.find((t) => t.side === "buy")?.time ?? null,
       holdingNow, pctOfSupplyNow: pct(holdingNow),
     };
