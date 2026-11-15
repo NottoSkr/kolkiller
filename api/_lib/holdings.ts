@@ -30,6 +30,8 @@ export async function holdingsOf(owner: string, maxPages = 3): Promise<Holding[]
       const t = it.token_info;
       if (!t?.balance || !t.decimals && t.decimals !== 0) continue;
       if (it.interface !== "FungibleToken" && it.interface !== "FungibleAsset") continue;
+      // Skip NFTs: whole-number tokens with a total supply of 1 (one-of-one items, not coins).
+      if ((t.decimals ?? 0) === 0 && (t.supply ?? 0) <= 1) continue;
       const amount = t.balance / 10 ** (t.decimals ?? 0);
       out.push({
         mint: it.id,

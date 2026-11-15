@@ -10,7 +10,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const handle = resolveHandle(String(req.query.handle ?? ""));
     if (!/^[a-z0-9_]{1,15}$/.test(handle)) throw new UserError("Enter an X handle, like @somekol.");
-    const key = k("kolpage2", handle);
+    const key = k("kolpage3", handle);
     const saved = await kv<string | null>("GET", key).catch(() => null);
     if (saved) return res.status(200).json({ ...JSON.parse(saved), cached: true });
     const page = await buildKolPage(handle);
