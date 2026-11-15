@@ -21,5 +21,15 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
   } catch {
     storage = false;
   }
-  return res.status(200).json({ storage, solana: Boolean(process.env.HELIUS_API_KEY), eth });
+  // Can the server read pump.fun's coin comments? (status only)
+  let pumpfun: { status: number; sample?: string } = { status: 0 };
+  try {
+    const r = await fetch("https://frontend-api-v3.pump.fun/replies/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn?limit=1&offset=0", {
+      headers: { accept: "application/json" },
+    });
+    pumpfun = { status: r.status, sample: (await r.text()).slice(0, 300) };
+  } catch (e) {
+    pumpfun = { status: -1, sample: (e as Error).message };
+  }
+  return res.status(200).json({ storage, pumpfun, solana: Boolean(process.env.HELIUS_API_KEY), eth });
 }
