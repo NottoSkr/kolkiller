@@ -7,17 +7,20 @@ Vite + React + TypeScript + Tailwind (v4), Vercel serverless functions in `api/`
 
 ## How it works
 1. Post time comes from the X link itself (snowflake ID → timestamp). No X API.
-2. The KOL's **verified** wallets come from `api/_lib/wallets.ts` (each with a source link).
-3. `api/receipt.ts` pulls those wallets' transactions ±24h around the post from Helius, in parallel.
-4. `api/_lib/receipt.ts` does the math in code: pre-post buys, % of bag sold after, avg entry vs exit.
-5. Results are cached at Vercel's edge (`Cache-Control`), and free lookups are rate-limited.
+2. The KOL's wallet-link map is in `api/_lib/wallets.ts`. Only "self-posted" and "public-attribution" wallets are used in receipts.
+3. `api/receipt.ts` pulls those wallets' trades in that token (30 days before the post to the end of the window) with Helius `getTransactionsForAddress`, filtered to the token.
+4. `api/_lib/receipt.ts` reads each trade from balance changes: fees and token-account rent excluded, SOL/USDC/USDT legs counted, moves between the KOL's own wallets cancel, no-payment moves labeled transfers.
+5. Receipts are saved in Upstash (`kk:` keys). Saved receipts are free to view.
 
 ## Setup
 - Vercel → Project → Settings → Environment Variables → add `HELIUS_API_KEY` (server-side only, no `VITE_` prefix).
 - Local: `npm install`, then `vercel dev` (runs the app and the `api/` functions).
 
 ## Adding a KOL wallet
-Only add a wallet if the KOL posted it themselves or it's clearly, publicly attributed. Always include `sourceUrl`.
+Every wallet needs a public proof link (`sourceUrl`) and a confidence level:
+- `self-posted`: the KOL posted it themselves (best)
+- `public-attribution`: clearly and publicly tied to them
+- `funding-link`: only connected by funding. Shown on the map, never called theirs, never counted.
 
 ## Next up
 - Public KOL scorecard (needs a small database, e.g. Upstash Redis)
