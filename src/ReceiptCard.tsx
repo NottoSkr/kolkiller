@@ -126,7 +126,7 @@ export default function ReceiptCard({ data }: { data: ReceiptResponse }) {
       </details>
 
       <p className="mt-3 text-xs text-zinc-500">
-        Prices exclude network fees. Only wallets marked "Posted by them" or "Publicly tied" are counted. These are on-chain facts, not a judgment of intent.
+        Prices exclude network fees. Only wallets marked "Posted by them", "Linked by them" or "Publicly tied" are counted. These are on-chain facts, not a judgment of intent.
       </p>
 
       <div className="mt-4 flex gap-2">

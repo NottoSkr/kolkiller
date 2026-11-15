@@ -20,7 +20,12 @@ Vite + React + TypeScript + Tailwind (v4), Vercel serverless functions in `api/`
 Every wallet needs a public proof link (`sourceUrl`) and a confidence level:
 - `self-posted`: the KOL posted it themselves (best)
 - `public-attribution`: clearly and publicly tied to them
+- `linked-account`: the wallet's owner linked this X account to it (e.g. pump.fun profile's linked X). Counted.
+- `tracker-label`: a third-party tracker (Kolscan) labels it. Shown on the map, never counted.
 - `funding-link`: only connected by funding. Shown on the map, never called theirs, never counted.
+
+Hand-added wallets go in `MANUAL_KOLS` in `api/_lib/wallets.ts`. The imported list is generated:
+`data/kolscan-*.txt` + `data/pumpfun-x-links-*.txt` → `python3 scripts/build-kol-list.py` → `api/_data/kolwallets.ts`.
 
 ## Next up
 - Public KOL scorecard (needs a small database, e.g. Upstash Redis)

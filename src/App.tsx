@@ -15,7 +15,7 @@ export default function App() {
   const { token, refresh } = useSession();
   const [paywall, setPaywall] = useState(false);
   const [kolInput, setKolInput] = useState("");
-  const [kol, setKol] = useState<{ handle: string; wallets: WalletLink[] } | null>(null);
+  const [kol, setKol] = useState<{ handle: string; name?: string; wallets: WalletLink[] } | null>(null);
   const [kolError, setKolError] = useState("");
 
   async function lookupKol() {
@@ -122,7 +122,7 @@ export default function App() {
         {kolError && <p className="mt-2 text-sm text-red-300">{kolError}</p>}
         {kol && (
           <div className="mt-3">
-            <WalletMap handle={kol.handle} wallets={kol.wallets} />
+            <WalletMap handle={kol.handle} name={kol.name} wallets={kol.wallets} />
           </div>
         )}
       </section>
