@@ -9,7 +9,7 @@ import { getTxsInWindow } from "./_lib/helius.js";
 import { extractTrades, computeStats, followerEntry } from "./_lib/receipt.js";
 import { kv, k } from "./_lib/kv.js";
 import { sendError, sessionWallet, UserError } from "./_lib/http.js";
-import { getAccount, useLookup } from "./_lib/access.js";
+import { getAccount, paywallOn, useLookup } from "./_lib/access.js";
 
 const SOLANA_ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
@@ -45,15 +45,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Free: already-generated receipt.
     const receiptKey = k("receipt", post.postId, ca, String(hours));
-    const saved = await kv<string | null>("GET", receiptKey);
+    const saved = await kv<string | null>("GET", receiptKey).catch(() => null);
     if (saved) return res.status(200).json({ ...JSON.parse(saved), cached: true });
 
-    // New lookup: must be signed in with trial or paid access.
-    const wallet = await sessionWallet(req);
-    if (!wallet) throw new UserError("Connect your wallet and sign in to run new lookups. Shared receipts are always free to view.", 401, "auth");
-    const acc = await getAccount(wallet);
-    if (acc.status === "none") throw new UserError("Start your free trial or subscribe to run new lookups.", 402, "pay");
-    if (!(await useLookup(acc))) throw new UserError(`Daily limit reached (${acc.dailyLimit} lookups). Resets at midnight UTC.`, 429, "daily_limit");
+    // New lookup: while charging is on, must be signed in with trial or paid access.
+    if (paywallOn()) {
+      const wallet = await sessionWallet(req);
+      if (!wallet) throw new UserError("Connect your wallet and sign in to run new lookups. Shared receipts are always free to view.", 401, "auth");
+      const acc = await getAccount(wallet);
+      if (acc.status === "none") throw new UserError("Start your free trial or subscribe to run new lookups.", 402, "pay");
+      if (!(await useLookup(acc))) throw new UserError(`Daily limit reached (${acc.dailyLimit} lookups). Resets at midnight UTC.`, 429, "daily_limit");
+    }
 
     const postSec = Math.floor(post.postTimeMs / 1000);
     const from = postSec - hours * 3600;
@@ -78,9 +80,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Save it: final once the window has closed, otherwise refresh after 10 minutes.
     const windowClosed = to >= postSec + hours * 3600;
-    if (windowClosed) await kv("SET", receiptKey, JSON.stringify(receipt));
-    else await kv("SET", receiptKey, JSON.stringify(receipt), "EX", 600);
-    if (windowClosed) await kv("SADD", k("kol", post.handle), receiptKey); // feeds the public scorecard later
+    try {
+      if (windowClosed) await kv("SET", receiptKey, JSON.stringify(receipt));
+      else await kv("SET", receiptKey, JSON.stringify(receipt), "EX", 600);
+      if (windowClosed) await kv("SADD", k("kol", post.handle), receiptKey); // feeds the public scorecard later
+    } catch {
+      /* database not connected yet: receipt still returned, just not saved */
+    }
 
     return res.status(200).json(receipt);
   } catch (e) {

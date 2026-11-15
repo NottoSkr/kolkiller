@@ -12,6 +12,13 @@ export default function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { token, refresh } = useSession();
+  const [paywall, setPaywall] = useState(false);
+
+  useEffect(() => {
+    api<{ paywall: boolean }>("/api/config")
+      .then((c) => setPaywall(c.paywall))
+      .catch(() => {});
+  }, []);
 
   async function lookup(p = post, c = ca) {
     setLoading(true);
@@ -22,7 +29,7 @@ export default function App() {
       const json = await api<ReceiptResponse>(`/api/receipt?${q}`, { token });
       setData(json);
       window.history.replaceState(null, "", `/?${q}`); // makes the receipt shareable
-      refresh(); // updates "lookups today"
+      if (paywall) refresh(); // updates "lookups today"
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -45,7 +52,7 @@ export default function App() {
         Receipts on KOL calls. Did they buy before the post and sell into your buys? On-chain facts only.
       </p>
 
-      <AccountPanel />
+      {paywall && <AccountPanel />}
 
       <form
         className="mt-6 space-y-3"

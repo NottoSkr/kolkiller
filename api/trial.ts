@@ -1,13 +1,14 @@
 // Start the free 3-day trial. Wallet must be old enough, active enough, and hold a little SOL.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { requireWallet, sendError, UserError } from "./_lib/http.js";
-import { getAccount, startTrial, TRIAL_MIN_SOL, TRIAL_MIN_TXS, TRIAL_MIN_WALLET_AGE_DAYS } from "./_lib/access.js";
+import { getAccount, paywallOn, startTrial, TRIAL_MIN_SOL, TRIAL_MIN_TXS, TRIAL_MIN_WALLET_AGE_DAYS } from "./_lib/access.js";
 import { solBalance } from "./_lib/solana.js";
 import { getOldestTxs } from "./_lib/helius.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     if (req.method !== "POST") throw new UserError("POST only", 405);
+    if (!paywallOn()) throw new UserError("Payments are paused right now. Lookups are free.", 403, "paused");
     const wallet = await requireWallet(req);
     const acc = await getAccount(wallet);
     if (acc.trialUsed) throw new UserError("This wallet already used its free trial.");

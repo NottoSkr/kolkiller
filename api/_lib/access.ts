@@ -14,6 +14,9 @@ export const TRIAL_MIN_SOL = 0.05;
 
 const DAY = 86_400_000;
 
+/** Charging switch. Off by default; set KOLKILLER_PAYWALL=on in Vercel to turn trial + payments on. */
+export const paywallOn = () => process.env.KOLKILLER_PAYWALL?.trim().toLowerCase() === "on";
+
 export interface Account {
   wallet: string;
   status: "paid" | "trial" | "none";
