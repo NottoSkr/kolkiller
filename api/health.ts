@@ -31,5 +31,14 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
   } catch (e) {
     pumpfun = { status: -1, sample: (e as Error).message };
   }
-  return res.status(200).json({ storage, pumpfun, solana: Boolean(process.env.HELIUS_API_KEY), eth });
+  let fomo: { status: number; sample?: string } = { status: 0 };
+  try {
+    const r = await fetch("https://prod-api.fomo.family/feed/token/thesis?tokenAddress=H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump&networkId=1399811149&threshold=1000", {
+      headers: { accept: "application/json" },
+    });
+    fomo = { status: r.status, sample: (await r.text()).slice(0, 200) };
+  } catch (e) {
+    fomo = { status: -1, sample: (e as Error).message };
+  }
+  return res.status(200).json({ storage, pumpfun, fomo, solana: Boolean(process.env.HELIUS_API_KEY), eth });
 }
