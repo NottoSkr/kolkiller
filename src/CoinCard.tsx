@@ -1,5 +1,6 @@
 import { Avatar } from "./Avatar";
 import type { ReactNode } from "react";
+import { CoinIcon } from "./CoinIcon";
 import type { Confidence } from "./types";
 
 interface Quote { tokens: number; sol: number; usd: number }
@@ -60,7 +61,9 @@ export default function CoinCard({ data }: { data: CoinResult }) {
   return (
     <div className="receipt mt-6 rounded-xl p-4 text-sm">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-lg font-black">🔎 Coin lookup</h2>
+        <h2 className="flex items-center gap-2 text-lg font-black">
+          <CoinIcon mint={data.mint} size={36} /> Coin lookup
+        </h2>
         <a className="font-mono text-xs text-zinc-500 hover:underline" href={acct(data.mint)} target="_blank" rel="noreferrer">
           {short(data.mint)}
         </a>

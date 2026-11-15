@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "./session";
 import type { Confidence } from "./types";
+import { CoinIcon } from "./CoinIcon";
 import { Avatar } from "./Avatar";
 
 interface Summary {
@@ -202,7 +203,8 @@ function WalletSection({ w }: { w: WalletData }) {
           return (
             <li key={h.mint} className="p-2">
               <button className="flex w-full items-center justify-between gap-2 text-left" onClick={() => setOpen(isOpen ? null : h.mint)}>
-                <span className="min-w-0">
+                <CoinIcon mint={h.mint} label={coinName(h)} size={34} />
+                <span className="min-w-0 flex-1">
                   <b>{coinName(h)}</b> <span className="text-zinc-500">{h.name && h.symbol ? h.name : ""}</span>
                   <span className="mt-0.5 flex flex-wrap gap-1">
                     {tag && <span className={`rounded px-1.5 text-[11px] ${tag.cls}`}>{tag.text}</span>}
@@ -251,8 +253,8 @@ function WalletSection({ w }: { w: WalletData }) {
         <ul className="mt-2 space-y-1 text-xs">
           {trades.slice(0, 25).map((a) => (
             <li key={a.mint} className="flex justify-between gap-2 rounded bg-zinc-950 px-2 py-1">
-              <span>
-                <b>{coinName(a)}</b> <span className="text-zinc-500">{when(a.lastTime)}</span>
+              <span className="flex items-center gap-1.5">
+                <CoinIcon mint={a.mint} label={coinName(a)} size={20} /> <b>{coinName(a)}</b> <span className="text-zinc-500">{when(a.lastTime)}</span>
               </span>
               <span className="text-right">
                 {a.buys > 0 && <span className="text-green-400">{a.buys} buy · {fmt(a.solSpent, 2)} SOL </span>}

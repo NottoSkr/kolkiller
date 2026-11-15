@@ -1,4 +1,5 @@
 import type { Quote, ReceiptResponse, Trade } from "./types";
+import { CoinIcon } from "./CoinIcon";
 import WalletMap from "./WalletMap";
 
 const fmt = (n: number, d = 2) => n.toLocaleString(undefined, { maximumFractionDigits: d });
@@ -76,7 +77,8 @@ export default function ReceiptCard({ data, onPickCoin }: { data: ReceiptRespons
                   onClick={() => onPickCoin?.(c.mint)}
                   className="flex w-full items-center justify-between rounded-lg border border-zinc-800 px-3 py-2 text-left hover:bg-zinc-800"
                 >
-                  <span>
+                  <span className="flex items-center gap-2">
+                    <CoinIcon mint={c.mint} label={c.symbol} size={26} />
                     <b>{c.symbol || short(c.mint)}</b> <span className="text-zinc-500">{c.name}</span>
                   </span>
                   <span className="text-xs text-zinc-400">
