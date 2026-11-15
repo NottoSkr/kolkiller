@@ -14,7 +14,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // Recent txs through a program; return (fee payer, token it traded) pairs.
       const r = await rpc<{ data: RawTx[] }>("getTransactionsForAddress", [
         String(req.query.discover),
-        { transactionDetails: "full", encoding: "jsonParsed", maxSupportedTransactionVersion: 0, sortOrder: "desc", limit: 30, commitment: "finalized" },
+        { transactionDetails: "full", encoding: "jsonParsed", maxSupportedTransactionVersion: 1, sortOrder: "desc", limit: 30, commitment: "finalized" },
       ]);
       const pairs = r.data.flatMap((t) => {
         const payer = keyOf(t.transaction.message.accountKeys[0]);

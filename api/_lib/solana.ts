@@ -100,7 +100,7 @@ type ParsedTx = {
 export async function verifyPayment(signature: string, wallet: string): Promise<void> {
   const tx = await rpc<ParsedTx | null>("getTransaction", [
     signature,
-    { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" },
+    { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" },
   ]);
   if (!tx) throw new UserError("Payment not found on-chain yet. Try again in a few seconds.", 404, "pending");
   if (tx.meta?.err) throw new UserError("That transaction failed on-chain.");
