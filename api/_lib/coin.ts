@@ -47,12 +47,11 @@ async function supplyOf(mint: string): Promise<{ supply: number; decimals: numbe
 }
 
 /** All holders (owner → amount) via Helius DAS getTokenAccounts. Capped for very large tokens. */
-async function holdersOf(mint: string, decimals: number, maxPages = 10): Promise<{ map: Map<string, number>; complete: boolean }> {
+async function holdersOf(mint: string, decimals: number, maxPages = 10): Promise<{ map: Map<string, number>; complete: boolean; error?: string }> {
   const map = new Map<string, number>();
   for (let page = 1; page <= maxPages; page++) {
-    const r = await rpc<{ token_accounts: { owner: string; amount: number }[] }>("getTokenAccounts", [
-      { mint, limit: 1000, page },
-    ]).catch(() => ({ token_accounts: [] }));
+    // DAS methods take a params object, not an array.
+    const r = await rpc<{ token_accounts: { owner: string; amount: number }[] }>("getTokenAccounts", { mint, limit: 1000, page });
     for (const a of r.token_accounts) map.set(a.owner, (map.get(a.owner) ?? 0) + a.amount / 10 ** decimals);
     if (r.token_accounts.length < 1000) return { map, complete: true };
   }
@@ -126,7 +125,7 @@ export async function analyzeCoin(mint: string) {
   const [early, recent, holders] = await Promise.all([
     walletHistory(mint, { sort: "asc", limit: 100, maxPages: 1, tokenAccounts: false }),
     walletHistory(mint, { gte: now - 3600, sort: "desc", limit: 100, maxPages: 3, tokenAccounts: false }),
-    holdersOf(mint, decimals),
+    holdersOf(mint, decimals).catch((e: Error) => ({ map: new Map<string, number>(), complete: false, error: e.message })),
   ]);
   const created = early.find((t) => t.meta && !t.meta.err);
   const creator = created ? keyOf(created.transaction.message.accountKeys[0]) : null;
@@ -227,7 +226,7 @@ export async function analyzeCoin(mint: string) {
       buySol, sellSol, netSol: buySol - sellSol, buyUsd, sellUsd,
       buyers: buyersSet.size, sellers: sellersSet.size, txs: recent.length,
     },
-    holders: { count: holders.map.size, complete: holders.complete },
+    holders: { count: holders.map.size, complete: holders.complete, error: "error" in holders ? holders.error : undefined },
     generatedAt: Date.now(),
   };
 }

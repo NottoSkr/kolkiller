@@ -9,7 +9,7 @@ export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 export const USDC_DECIMALS = 6;
 export const PRICE_BASE_UNITS = BigInt(PRICE_USDC * 10 ** USDC_DECIMALS);
 
-export async function rpc<T>(method: string, params: unknown[]): Promise<T> {
+export async function rpc<T>(method: string, params: unknown[] | Record<string, unknown>): Promise<T> {
   const key = process.env.HELIUS_API_KEY;
   if (!key) throw new Error("HELIUS_API_KEY is not set on the server");
   const res = await fetch(`https://mainnet.helius-rpc.com/?api-key=${key}`, {

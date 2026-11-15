@@ -36,11 +36,29 @@ export default function App() {
   const [kol, setKol] = useState<{ handle: string; name?: string; wallets: WalletLink[] } | null>(null);
   const [kolError, setKolError] = useState("");
 
-  async function lookupKol() {
+  const [kolList, setKolList] = useState<{ h: string; n: string; proven: boolean }[]>([]);
+  useEffect(() => {
+    api<{ h: string; n: string; proven: boolean }[]>("/api/kols").then(setKolList).catch(() => {});
+  }, []);
+  const q = kolInput.trim().replace(/^@/, "").toLowerCase();
+  const suggestions = q
+    ? kolList
+        .map((k) => {
+          const h = k.h, n = k.n.toLowerCase();
+          const score = h === q ? 0 : h.startsWith(q) ? 1 : n.startsWith(q) ? 2 : h.includes(q) ? 3 : n.includes(q) ? 4 : 9;
+          return { k, score };
+        })
+        .filter((x) => x.score < 9 && x.k.h !== q)
+        .sort((a, b) => a.score - b.score || Number(b.k.proven) - Number(a.k.proven) || a.k.h.length - b.k.h.length)
+        .slice(0, 2)
+        .map((x) => x.k)
+    : [];
+
+  async function lookupKol(handle = kolInput) {
     setKolError("");
     setKol(null);
     try {
-      setKol(await api(`/api/kol?handle=${encodeURIComponent(kolInput.trim())}`));
+      setKol(await api(`/api/kol?handle=${encodeURIComponent(handle.trim().replace(/^@/, ""))}`));
     } catch (e) {
       setKolError((e as Error).message);
     }
@@ -176,6 +194,26 @@ export default function App() {
             Show
           </button>
         </form>
+        {suggestions.length > 0 && (
+          <div className="mt-1 overflow-hidden rounded-lg border border-zinc-800">
+            {suggestions.map((k) => (
+              <button
+                key={k.h}
+                type="button"
+                onClick={() => {
+                  setKolInput("@" + k.h);
+                  lookupKol(k.h);
+                }}
+                className="flex w-full items-center justify-between bg-zinc-900 px-3 py-2 text-left text-sm hover:bg-zinc-800"
+              >
+                <span>
+                  {k.n} <span className="text-zinc-500">@{k.h}</span>
+                </span>
+                <span className={`text-xs ${k.proven ? "text-emerald-300" : "text-amber-300"}`}>{k.proven ? "proven" : "tracker label"}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {kolError && <p className="mt-2 text-sm text-red-300">{kolError}</p>}
         {kol && (
           <div className="mt-3">
