@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>KOL Killer: receipts on KOL calls</title>
     <meta name="description" content="On-chain receipts for Solana KOL posts: what their confirmed wallets did before and after." />
+    <script>
+      // If the app crashes (any browser), show what broke instead of a blank page.
+      (function () {
+        function show(msg) {
+          var r = document.getElementById("root");
+          if (!r || r.childElementCount) return;
+          r.innerHTML = '<div style="padding:16px;font:14px sans-serif;color:#efe6fd"><b>KOL Killer hit an error.</b><br>Screenshot this and send it over:<pre style="white-space:pre-wrap;font-size:12px;margin-top:8px;color:#ff9aae"></pre></div>';
+          r.querySelector("pre").textContent = msg + "\n\n" + navigator.userAgent;
+        }
+        window.addEventListener("error", function (e) { show(String(e.message || e.error || "unknown error") + (e.filename ? "\n" + e.filename + ":" + e.lineno : "")); });
+        window.addEventListener("unhandledrejection", function (e) { show("Promise: " + String(e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+        setTimeout(function () { show("The app didn't start within 10 seconds."); }, 10000);
+      })();
+    </script>
   </head>
   <body class="bg-zinc-950 text-zinc-100">
     <div id="root"></div>
