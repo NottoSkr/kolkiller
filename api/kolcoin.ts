@@ -14,7 +14,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const mint = String(req.query.mint ?? "").trim();
     if (!isAddress(wallet) || !isAddress(mint)) throw new UserError("Bad wallet or coin address.");
     if (!allKolWallets().some((w) => w.wallet.address === wallet)) throw new UserError("That wallet isn't on the KOL map.", 404);
-    const key = k("kolcoin", wallet, mint);
+    const key = k("kolcoin2", wallet, mint);
     const saved = await kv<string | null>("GET", key).catch(() => null);
     if (saved) return res.status(200).json({ ...JSON.parse(saved), cached: true });
     const h = await coinHistory(wallet, mint);

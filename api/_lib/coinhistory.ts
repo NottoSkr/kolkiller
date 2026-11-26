@@ -7,6 +7,8 @@ const amt = (b: TokenBal) => Number(b.uiTokenAmount.amount) / 10 ** b.uiTokenAmo
 
 export interface HistoryRow extends Trade {
   counterparty: string | null; // for transfers: who sent / received the tokens
+  signedBy: string; // who paid/signed the transaction
+  signedByWallet: boolean; // false = someone else moved it (e.g. a token whose creator can move it out of any wallet)
   balanceAfter: number; // this wallet's balance in the coin after the tx
 }
 
@@ -61,7 +63,10 @@ export async function coinHistory(wallet: string, mint: string): Promise<CoinHis
         counterparty = p.owner;
       }
     }
-    return { ...t, counterparty, balanceAfter };
+    const keys = tx?.transaction.message.accountKeys ?? [];
+    const signers = keys.filter((k) => typeof k !== "string" && k.signer).map(keyOf);
+    const signedBy = keys[0] ? keyOf(keys[0]) : "";
+    return { ...t, counterparty, balanceAfter, signedBy, signedByWallet: signers.length === 0 || signers.includes(wallet) };
   });
 
   const sum = (side: Trade["side"], k: "tokenAmount" | "sol" | "usd") => rows.filter((r) => r.side === side).reduce((a, r) => a + r[k], 0);

@@ -26,6 +26,7 @@ interface PageData { handle: string; name?: string; wallets: WalletData[]; cache
 interface Row {
   signature: string; time: number; side: "buy" | "sell" | "transfer_in" | "transfer_out";
   tokenAmount: number; sol: number; usd: number; counterparty: string | null; balanceAfter: number;
+  signedBy?: string; signedByWallet?: boolean;
 }
 interface FullHistory { rows: Row[]; complete: boolean; creator: string | null; createdByThem: boolean; summary: Summary }
 
@@ -282,6 +283,15 @@ function CoinDetail({ wallet, h }: { wallet: string; h: Holding }) {
                 </td>
                 <td className={`p-2 font-semibold ${SIDE[r.side].cls}`}>
                   {SIDE[r.side].text}
+                  {r.signedByWallet === false && (
+                    <span className="mt-0.5 block text-[11px] font-normal text-sky-300">
+                      Not signed by this wallet. Moved by{" "}
+                      <a className="font-mono underline" href={solscan("account", r.signedBy ?? "")} target="_blank" rel="noreferrer">
+                        {short(r.signedBy ?? "")}
+                      </a>
+                      {data.creator === r.signedBy ? " (the coin's creator)" : ""}
+                    </span>
+                  )}
                   {r.counterparty && (
                     <button className="ml-1 font-mono font-normal text-zinc-500 underline" onClick={() => setSender(r.counterparty)}>
                       {r.side === "transfer_in" ? "from" : "to"} {short(r.counterparty)}
